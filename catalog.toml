@@ -12,8 +12,10 @@ entry = "/docker-entrypoint.sh"
 program = "/usr/sbin/nginx"
 version = "1.30.9"
 port = 80
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/nginx-1.30.9-sources-bincfi0.5.0-r1"
+source_sha256 = "1271f2632959fd88ca88bdb7370c55a838330405742541608be81d06fdc9bd28"
 
 [images.redis]
 upstream = "redis:7.4-bookworm"
