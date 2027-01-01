@@ -1,0 +1,4 @@
+# Base image debian:trixie-slim
+services:
+  pyapp:
+    image: ${IMAGE:-bci-local/pyapp:0.5.0}

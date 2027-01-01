@@ -1,0 +1,4 @@
+# Base image httpd:2.4-trixie
+services:
+  apache:
+    image: ${IMAGE:-httpd:2.4-trixie}

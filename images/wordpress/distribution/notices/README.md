@@ -1,0 +1,16 @@
+# wordpress 7.2 with binCFI 0.5.0
+
+This is a modified Linux amd64 distribution by the binCFI project.
+Base image wordpress:php8.4-apache at `sha256:0e2cddfaa14243973d6954a01d82f73e6c493cb350b4458a1a9230694118b311`.
+We adapted /usr/local/bin/apache2-foreground to launch /usr/sbin/apache2 under
+/lib64/ld-bincfi64.so.2 and rewrote copies of the loader, application and
+shared objects. See /var/lib/bincfi/meta and MODIFIED for details.
+
+Original components retain their licenses and notices. See the adjacent
+license files, /usr/share/doc and the package sources. See runtime.LICENSE
+for the injected runtime and binCFI.LICENSE for the tools. You may modify
+and rebuild the libraries under their licenses. See each license for
+warranty exclusions. Repeat prewarming after changes.
+
+[Source archive and rebuild instructions](https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1) for the pinned image.
+Download wordpress-sources.tar and verify against SHA256SUMS.

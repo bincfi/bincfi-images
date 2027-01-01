@@ -10,8 +10,12 @@ from urllib.request import urlopen
 from zipfile import ZipFile
 
 
-def toolkit(version, expected):
-    tag = f"bci-toolkit:{version}"
+def toolkit_tag(version, legacy):
+    return "bci-toolkit:" + version + ("-bullseye" if legacy else "")
+
+
+def toolkit(version, expected, legacy=False):
+    tag = toolkit_tag(version, legacy)
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         name = f"bincfi-{version}-py3-none-any.whl"
@@ -36,6 +40,13 @@ def toolkit(version, expected):
                     (root / asset).chmod(0o755)
         path = root / "Dockerfile"
         recipe = path.read_text()
+        if legacy:
+            # Oracle Linux 9 ships glibc 2.34. Build private tools against
+            # the older ABI while keeping the application loader intact.
+            recipe = recipe.replace(
+                "python:3.12-slim-bookworm",
+                "python@sha256:411fa4dcfdce7e7a3057c45662beba9dcd4fa36b2e50a2bfcd6c9333e59bf0db",
+            )
         marker = '"bincfi==${BINCFI_VERSION}"'
         if recipe.count(marker) != 1 or recipe.count("RUN pip install") != 1:
             raise ValueError("unrecognized binCFI toolkit recipe")

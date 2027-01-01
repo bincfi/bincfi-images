@@ -1,0 +1,22 @@
+{
+  "docker-wordpress.tar.gz": [
+    "94ded6358c8a460e17b7dadc2de2db269ef28e10382a4bf89782031e09819a5c",
+    "https://codeload.github.com/docker-library/wordpress/tar.gz/fc1a546d6def72c1f3cd43cbc63d7320678243ca"
+  ],
+  "docker-php.tar.gz": [
+    "d43da1c1ee4ef71868df62262d9f08830154a85e983690638216a8ce1c0417be",
+    "https://codeload.github.com/docker-library/php/tar.gz/2e2631b4be576f69de4b390f3d168a06580231cc"
+  ],
+  "wordpress.tar.gz": [
+    "acacf7a3a824549863e0815ad0f6b2733af8e57483957d44144bf1ba0fa8fc40",
+    "https://wordpress.org/wordpress-7.2.tar.gz"
+  ],
+  "imagick.tar.gz": [
+    "3a3587c0a524c17d0dad9673a160b90cd776e836838474e173b549ed864352ee",
+    "https://pecl.php.net/get/imagick-3.8.1.tgz"
+  ],
+  "php.tar.xz": [
+    "f9b561a9990affaf48d0bec376a6b8c15c3324db0eac178b2a90a31bd285db47",
+    "https://www.php.net/distributions/php-8.4.29.tar.xz"
+  ]
+}

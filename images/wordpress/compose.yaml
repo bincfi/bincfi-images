@@ -1,0 +1,7 @@
+# Base image wordpress:php8.4-apache
+services:
+  wordpress:
+    image: ${IMAGE:-wordpress:php8.4-apache}
+    volumes: ["data:/var/www/html"]
+volumes:
+  data: {}

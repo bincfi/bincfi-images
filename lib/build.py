@@ -8,7 +8,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-from lib.toolkit import toolkit
+from lib.toolkit import toolkit, toolkit_tag
 
 
 def run(*args, **kwargs):
@@ -91,11 +91,26 @@ def build(name, version, override=None):
         ["docker", "image", "inspect", base], capture_output=True
     ).returncode:
         run("docker", "pull", "--platform", "linux/amd64", base)
+    upstream = base
+    if cfg.get("reference"):
+        if override:
+            raise ValueError("package reference images use the pinned Debian base")
+        base = "bci-base/" + name + ":" + cfg["version"]
+        run(
+            "docker",
+            "build",
+            "--build-arg",
+            "BASE=" + upstream,
+            "-t",
+            base,
+            "images/" + name + "/base",
+        )
     info = inspect(base)
     if info["Architecture"] != "amd64" or info["Os"] != "linux":
         raise ValueError("expected linux/amd64")
     pin = defaults["wheel_sha256"] if version == defaults["bincfi_version"] else None
-    tool = "bci-toolkit:" + version
+    legacy = name == "mysql"
+    tool = toolkit_tag(version, legacy)
     if (
         pin
         and subprocess.run(
@@ -106,26 +121,48 @@ def build(name, version, override=None):
     ):
         wheel = pin
     else:
-        tool, wheel = toolkit(version, pin)
-    app = next(
-        x.split("=", 1)[1]
-        for x in info["Config"]["Env"]
-        if x.startswith(name.upper() + "_VERSION=")
+        tool, wheel = toolkit(version, pin, legacy)
+    env = dict(x.split("=", 1) for x in info["Config"]["Env"])
+    key = {"postgresql": "PG_VERSION", "apache": "HTTPD_VERSION"}.get(
+        name, name.upper() + "_VERSION"
     )
+    if name == "wordpress":
+        php = out(
+            "docker",
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "--entrypoint",
+            "cat",
+            base,
+            "/usr/src/wordpress/wp-includes/version.php",
+        )
+        app = re.search(r"\$wp_version = '([0-9.]+)'", php)[1]
+    else:
+        app = env[key].split(":")[-1].split("+")[0].split("-")[0]
     if not override and app != cfg["version"]:
         raise ValueError("application version differs from catalog")
     # Exercise the actual upstream before freezing the deny-mode store.
     from lib.verify import exercise
 
-    modules = sorted(
-        {
-            path
-            for sample in exercise(name, base, False, True)
-            for path in sample["modules"]
-            if ".so" in Path(path).name and not Path(path).name.startswith("ld-linux")
-        }
+    # Services with reviewed module manifests need no live discovery.
+    modules = (
+        []
+        if cfg.get("manifest")
+        else sorted(
+            {
+                path
+                for sample in exercise(name, base, False, True)
+                for path in sample["modules"]
+                if ".so" in Path(path).name
+                and not Path(path).name.startswith("ld-linux")
+            }
+        )
     )
-    if not modules or any(not re.fullmatch(r"/[a-zA-Z0-9._+/-]+", m) for m in modules):
+    if (not modules and not cfg.get("manifest")) or any(
+        not re.fullmatch(r"/[a-zA-Z0-9._+/-]+", m) for m in modules
+    ):
         raise ValueError("unexpected upstream library paths")
     tag = "bci-local/" + name + ":" + version
     if name == "redis":
@@ -184,7 +221,9 @@ def build(name, version, override=None):
     record = {
         "name": name,
         "discovered": modules,
-        "upstream": base,
+        "upstream": upstream,
+        "baseline": base,
+        "baseline_id": info["Id"],
         "application": app,
         "bincfi": version,
         "wheel": wheel,

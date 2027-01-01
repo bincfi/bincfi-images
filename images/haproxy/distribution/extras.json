@@ -1,0 +1,10 @@
+{
+  "haproxy.tar.gz": [
+    "74779f18382b71097b422342cdf336bffc31a306a8934049706ba4090a17f83d",
+    "https://www.haproxy.org/download/3.2/src/haproxy-3.2.31.tar.gz"
+  ],
+  "docker-haproxy.tar.gz": [
+    "a6e6bab3f6d8824f7c0f381fab04baab8428258fd69c49000b13a5007d937dd3",
+    "https://codeload.github.com/docker-library/haproxy/tar.gz/c3863bcd2704fcc42e827f66eb2ba5725bddadd3"
+  ]
+}

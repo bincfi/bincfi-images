@@ -1,0 +1,5 @@
+# Base image haproxy:3.2-trixie
+services:
+  haproxy:
+    image: ${IMAGE:-haproxy:3.2-trixie}
+    volumes: ["./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]

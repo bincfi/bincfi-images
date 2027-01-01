@@ -1,0 +1,16 @@
+# ssh 10.0p1 with binCFI 0.5.0
+
+This is a modified Linux amd64 distribution by the binCFI project.
+Base image debian:trixie-slim at `sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979`.
+We adapted /usr/local/bin/bci-entry to launch /usr/sbin/sshd under
+/lib64/ld-bincfi64.so.2 and rewrote copies of the loader, application and
+shared objects. See /var/lib/bincfi/meta and MODIFIED for details.
+
+Original components retain their licenses and notices. See the adjacent
+license files, /usr/share/doc and the package sources. See runtime.LICENSE
+for the injected runtime and binCFI.LICENSE for the tools. You may modify
+and rebuild the libraries under their licenses. See each license for
+warranty exclusions. Repeat prewarming after changes.
+
+[Source archive and rebuild instructions](https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1) for the pinned image.
+Download ssh-sources.tar and verify against SHA256SUMS.

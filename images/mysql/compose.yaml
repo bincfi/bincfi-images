@@ -1,0 +1,9 @@
+# Base image mysql:8.4
+services:
+  mysql:
+    image: ${IMAGE:-mysql:8.4}
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}
+    volumes: ["data:/var/lib/mysql"]
+volumes:
+  data: {}

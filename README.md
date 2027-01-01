@@ -3,8 +3,7 @@
 Build one hardened Linux amd64 image per service, independently of
 [binCFI](https://github.com/bincfi/binCFI) releases and
 [bincfi-eval](https://github.com/bincfi/bincfi-eval). This project consumes
-published PyPI wheels. The pinned NGINX, Redis 7.2, Valkey and Memcached images are
-available on GHCR.
+published PyPI wheels. The catalog covers 17 applications.
 Use disposable data for evaluation. Read the [security boundary](SECURITY.md).
 
 ## Pull a hardened image
@@ -50,12 +49,14 @@ docker compose -p bci-redis72 -f images/redis/compose.yaml exec redis redis-cli 
 docker compose -p bci-redis72 -f images/redis/compose.yaml down
 ```
 
-Each example defaults to its upstream tag when IMAGE is unset. The automated
+When IMAGE is unset, upstream examples use the original image tag and
+reference examples use the local hardened build. The automated
 comparison uses the **digest** in [catalog.toml](catalog.toml). The public
 tag may move. Use `all` to select all implemented services. `test` and
 `verify` run the same full comparison. A new build replaces the last local
 build record for that service. `--upstream-tag` accepts one test tag for
-one service and still requires a matching entrypoint checksum.
+one upstream service and still requires a matching entrypoint checksum.
+Debian references use a fixed package recipe.
 Other stable binCFI versions must provide compatible wheel assets.
 
 ## Coverage
@@ -66,14 +67,26 @@ Other stable binCFI versions must provide compatible wheel assets.
 | [Redis](images/redis/README.md) | 7.2.17 | prewarm + deny | verified |
 | [Valkey](images/valkey/README.md) | 9.1.5 | prewarm + deny | verified |
 | [Memcached](images/memcached/README.md) | 1.6.47 | prewarm + deny | verified |
+| [HAProxy](images/haproxy/README.md) | 3.2.31 | prewarm + deny | experimental |
+| [Apache](images/apache/README.md) | 2.4.72 | prewarm + deny | experimental |
+| [PostgreSQL](images/postgresql/README.md) | 17.12 | prewarm + deny | experimental |
+| [MySQL](images/mysql/README.md) | 8.4.13.1 | prewarm + deny | experimental |
+| [MariaDB](images/mariadb/README.md) | 11.4.14 | prewarm + deny | experimental |
+| [WordPress](images/wordpress/README.md) | 7.2 | prewarm + deny | experimental |
+| [Node.js](images/node/README.md) | 22.24.0 | prewarm + deny | experimental |
+| [BIND 9](images/bind9/README.md) | 9.20.30 | prewarm + deny | experimental |
+| [Unbound](images/unbound/README.md) | 1.26.3 | prewarm + deny | experimental |
+| [Squid](images/squid/README.md) | 6.13 | prewarm + deny | experimental |
+| [ImageMagick](images/imagemagick/README.md) | 7.1.1.43 | prewarm + deny | experimental |
+| [FastAPI example](images/pyapp/README.md) | 0.115.11 | prewarm + deny | experimental |
+| [OpenSSH](images/ssh/README.md) | 10.0p1 | prewarm + deny | experimental |
 
+The first eleven services use upstream images. The final six use Debian
+reference builds with their own example configurations. See each service
+guide for its startup command, supported workload and limitations.
 Verified means the pinned service passed the documented tests. Public
-availability requires a completed release and anonymous pull. Redis 7.4.12
-remains available for local evaluation with archive uploads disabled.
-
-The remaining 13 catalog entries are planned. HAProxy, Apache, PostgreSQL,
-MySQL, MariaDB, WordPress, Node, BIND 9, Unbound, Squid, ImageMagick, PyApp
-and SSH have no build recipes here yet.
+availability requires a completed release and an anonymous pull.
+Redis 7.4.12 remains available for local evaluation with archive uploads disabled.
 
 Review the [compatibility contract](docs/compatibility.md),
 [build and test design](docs/architecture.md),

@@ -59,53 +59,165 @@ sources = "https://github.com/bincfi/bincfi-images/releases/tag/valkey-9.1.5-mem
 source_sha256 = "6b94e5f23bb471964e40d7a6ec435773b3f2e06717dd848ca6b854e0939d3c17"
 
 [images.haproxy]
-status = "planned"
+upstream = "haproxy:3.2-trixie"
+digest = "sha256:8c2b495613c8d6181021046ed1d4601f1b0639706d83fbe3d90d77cac09ddd6a"
+entry_sha256 = "c00dac60746792e7132ca8cc1886dcc92a60d18ccbcc08669d42d9217274b01a"
+entry = "/usr/local/bin/docker-entrypoint.sh"
+program = "/usr/local/sbin/haproxy"
+version = "3.2.31"
+port = 8080
+manifest = true
+status = "experimental"
 publish = false
 
 [images.apache]
-status = "planned"
+upstream = "httpd:2.4-trixie"
+digest = "sha256:1d8c9f08f254f0c26dd44956602919754ee47cc82290f6ab57ea8b89ee9490fc"
+entry_sha256 = "003f4ca165cf0daa9721c907259d3ef6a7fd9017453079780c1ae91de96fa777"
+entry = "/usr/local/bin/httpd-foreground"
+program = "/usr/local/apache2/bin/httpd"
+version = "2.4.72"
+port = 80
+manifest = true
+status = "experimental"
 publish = false
 
 [images.postgresql]
-status = "planned"
+upstream = "postgres:17-bookworm"
+digest = "sha256:b05ed042e6779f57c6a9b67eb475035c254a7ac8b6dfb1280491aa5bd83da3b8"
+entry_sha256 = "8f8c9ccf8f7040f7d3493f4e0d3c402db9eecc1a32e03cef04da3e429f742c70"
+entry = "/usr/local/bin/docker-entrypoint.sh"
+program = "/usr/lib/postgresql/17/bin/postgres"
+version = "17.12"
+port = 5432
+manifest = true
+status = "experimental"
 publish = false
 
 [images.mysql]
-status = "planned"
+upstream = "mysql:8.4"
+digest = "sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea"
+entry_sha256 = "30f0e863cd9de49752045c01b2e4a4e3e065da48889d464a65ceeb4d69be4e5a"
+entry = "/usr/local/bin/docker-entrypoint.sh"
+program = "/usr/sbin/mysqld"
+version = "8.4.13.1"
+port = 3306
+manifest = true
+status = "experimental"
 publish = false
 
 [images.mariadb]
-status = "planned"
+upstream = "mariadb:11.4"
+digest = "sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0"
+entry_sha256 = "4e5a4b45e51823431a45a4ef88a321b7c9ec0f9ee014da9c2ff1c8c382d25aab"
+entry = "/usr/local/bin/docker-entrypoint.sh"
+program = "/usr/sbin/mariadbd"
+version = "11.4.14"
+port = 3306
+manifest = true
+status = "experimental"
 publish = false
 
 [images.wordpress]
-status = "planned"
+upstream = "wordpress:php8.4-apache"
+digest = "sha256:0e2cddfaa14243973d6954a01d82f73e6c493cb350b4458a1a9230694118b311"
+entry_sha256 = "929fa4b9ccd6cd32863078f0de457dcba86e96223a35a7aaa9b6a852f3669554"
+entry = "/usr/local/bin/apache2-foreground"
+program = "/usr/sbin/apache2"
+version = "7.2"
+port = 80
+manifest = true
+status = "experimental"
 publish = false
 
 [images.node]
-status = "planned"
+upstream = "node:22-bookworm-slim"
+digest = "sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e"
+entry_sha256 = "a15ac9589c04baf9da95b08e0e79b5cf1d75ab8dc64e06a5e68e4ceb0ad7c8ea"
+entry = "/usr/local/bin/docker-entrypoint.sh"
+program = "/usr/local/bin/node"
+version = "22.24.0"
+port = 8080
+manifest = true
+status = "experimental"
 publish = false
 
 [images.bind9]
-status = "planned"
+upstream = "debian:trixie-slim"
+digest = "sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979"
+entry_sha256 = "0476b8a960a0b21d9eb7df3bd6c71710ee5e2918a02cfa9c07a0920c8e04dd39"
+entry = "/usr/local/bin/bci-entry"
+program = "/usr/sbin/named"
+version = "9.20.30"
+port = 53
+reference = true
+manifest = true
+status = "experimental"
 publish = false
 
 [images.unbound]
-status = "planned"
+upstream = "debian:trixie-slim"
+digest = "sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979"
+entry_sha256 = "0476b8a960a0b21d9eb7df3bd6c71710ee5e2918a02cfa9c07a0920c8e04dd39"
+entry = "/usr/local/bin/bci-entry"
+program = "/usr/sbin/unbound"
+version = "1.26.3"
+port = 53
+reference = true
+manifest = true
+status = "experimental"
 publish = false
 
 [images.squid]
-status = "planned"
+upstream = "debian:trixie-slim"
+digest = "sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979"
+entry_sha256 = "ede65f288922ac8d6e8aaf08fccf3a6da6d3f0f6f401d15e047537434a33bf0f"
+entry = "/usr/local/bin/bci-entry"
+program = "/usr/sbin/squid"
+version = "6.13"
+port = 3128
+reference = true
+mapped_program = "/usr/sbin/squid-gnutls"
+manifest = true
+status = "experimental"
 publish = false
 
 [images.imagemagick]
-status = "planned"
-publish = false
-
-[images.pyapp]
-status = "planned"
+upstream = "debian:trixie-slim"
+digest = "sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979"
+entry_sha256 = "47ae5193d1c2d7c2b4c5a5f236ab24a9ffdd58bc1cc8ca804f58b192dfac014c"
+entry = "/usr/local/bin/bci-entry"
+program = "/usr/bin/magick"
+version = "7.1.1.43"
+port = 0
+reference = true
+mapped_program = "/usr/bin/magick-im7.q16"
+manifest = true
+status = "experimental"
 publish = false
 
 [images.ssh]
-status = "planned"
+upstream = "debian:trixie-slim"
+digest = "sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979"
+entry_sha256 = "3c737d962b8768727deed6010918ca4d503bd93d69db1a7fae57f5c6e1214b0e"
+entry = "/usr/local/bin/bci-entry"
+program = "/usr/sbin/sshd"
+version = "10.0p1"
+port = 22
+reference = true
+manifest = true
+status = "experimental"
+publish = false
+
+[images.pyapp]
+upstream = "debian:trixie-slim"
+digest = "sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979"
+entry_sha256 = "0476b8a960a0b21d9eb7df3bd6c71710ee5e2918a02cfa9c07a0920c8e04dd39"
+entry = "/usr/local/bin/bci-entry"
+program = "/usr/bin/python3.13"
+version = "0.115.11"
+port = 8000
+reference = true
+manifest = true
+status = "experimental"
 publish = false

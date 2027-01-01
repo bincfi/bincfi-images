@@ -16,7 +16,7 @@ loaders = {"/lib64/ld-bincfi64.so.2", "/usr/lib64/ld-bincfi64.so.2"}
 
 
 def retry(op):
-    for _ in range(200):
+    for _ in range(1600):
         try:
             if value := op():
                 return value
@@ -60,6 +60,8 @@ def inspect_processes():
         status = dict(
             line.split(":", 1) for line in (root / "status").read_text().splitlines()
         )
+        if "VmRSS" not in status:
+            raise ProcessLookupError(pid)
         users.append(int(status["Uid"].split()[1]))
         rss += int(status["VmRSS"].split()[0])
         files = {
@@ -87,29 +89,34 @@ def inspect_processes():
                 and not any(f.startswith(store) for f in files)
             ), files
             modules.update(files)
+    # Apache adjusts worker counts with traffic. Check all mappings and compare UID sets.
+    if name in ("apache", "wordpress", "postgresql"):
+        users = set(users)
     return sorted(users), rss, sorted(modules)
 
 
-def main(test):
-    retry(ready)
+def main(test, wait=ready):
+    retry(wait)
     elapsed = (time.time_ns() - int(started)) // 1000000
-    users, idle, modules = inspect_processes()
+    users, idle, modules = retry(inspect_processes)
     test()
     if name in ("redis", "valkey"):
         assert Path("/proc/1/root/data/dump.rdb").stat().st_uid == users[0] != 0
-    request, answer = {
-        "redis": (b"PING\r\n", b"+PONG"),
-        "valkey": (b"PING\r\n", b"+PONG"),
-        "memcached": (b"version\r\n", b"VERSION "),
-        "nginx": (b"HEAD / HTTP/1.1\r\nHost: localhost\r\n\r\n", b"HTTP/1.1 200"),
-    }[name]
-    t = time.monotonic()
-    for _ in range(30):
-        with connect() as sock, sock.makefile("rb") as replies:
-            sock.sendall(request)
-            assert replies.readline().startswith(answer)
-    rate = round(30 / (time.monotonic() - t))
-    after, rss, paths = inspect_processes()
+    rate = None
+    if name in ("nginx", "memcached", "redis", "valkey"):
+        request, answer = {
+            "redis": (b"PING\r\n", b"+PONG"),
+            "valkey": (b"PING\r\n", b"+PONG"),
+            "memcached": (b"version\r\n", b"VERSION "),
+            "nginx": (b"HEAD / HTTP/1.1\r\nHost: localhost\r\n\r\n", b"HTTP/1.1 200"),
+        }[name]
+        t = time.monotonic()
+        for _ in range(30):
+            with connect() as sock, sock.makefile("rb") as replies:
+                sock.sendall(request)
+                assert replies.readline().startswith(answer)
+        rate = round(30 / (time.monotonic() - t))
+    after, rss, paths = retry(inspect_processes)
     assert after == users, (users, after)
     print(
         json.dumps(

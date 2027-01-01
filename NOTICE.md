@@ -21,3 +21,19 @@ source distribution location before enabling publication.
 [Memcached modifications and notices](images/memcached/distribution/notices/README.md)
 
 [Redis 7.2.17 modifications and notices](images/redis/distribution/notices/README.md)
+
+The cloud recipes include the following modification and license notices.
+
+- [HAProxy](images/haproxy/distribution/notices/README.md)
+- [Apache](images/apache/distribution/notices/README.md)
+- [PostgreSQL](images/postgresql/distribution/notices/README.md)
+- [MySQL](images/mysql/distribution/notices/README.md)
+- [MariaDB](images/mariadb/distribution/notices/README.md)
+- [WordPress](images/wordpress/distribution/notices/README.md)
+- [Node.js](images/node/distribution/notices/README.md)
+- [BIND 9](images/bind9/distribution/notices/README.md)
+- [Unbound](images/unbound/distribution/notices/README.md)
+- [Squid](images/squid/distribution/notices/README.md)
+- [ImageMagick](images/imagemagick/distribution/notices/README.md)
+- [FastAPI example](images/pyapp/distribution/notices/README.md)
+- [OpenSSH](images/ssh/distribution/notices/README.md)

@@ -1,0 +1,10 @@
+{
+  "apache.tar.gz": [
+    "4eafe4aeb1066a1b070c50752524be8ab2a4fad82958148035bc0d05fcce1eb9",
+    "https://downloads.apache.org/httpd/httpd-2.4.72.tar.gz"
+  ],
+  "docker-httpd.tar.gz": [
+    "187a201755ee7630ff04f9d4bb15da33af2db19cf185ae4543af3a1f1ae86e2d",
+    "https://codeload.github.com/docker-library/httpd/tar.gz/bffe3f9c7ceba2ea1ea5af716e7a559eb7d3599e"
+  ]
+}

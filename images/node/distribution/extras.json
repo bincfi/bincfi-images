@@ -1,0 +1,14 @@
+{
+  "node.tar.gz": [
+    "5101757e07cb75fc6daf35acad97d46ec4358c1e04782213f75a2821a0ba809e",
+    "https://nodejs.org/dist/v22.24.0/node-v22.24.0.tar.gz"
+  ],
+  "yarn.tar.gz": [
+    "47d10b957569dee7a200628b680657d8d3cc28465c9e413948642131558d3eb8",
+    "https://codeload.github.com/yarnpkg/yarn/tar.gz/refs/tags/v1.22.22"
+  ],
+  "docker-node.tar.gz": [
+    "14d8be7d5355d0e446280e16514f705115acc1d9a6966dc45d7ef933e6fc21f7",
+    "https://codeload.github.com/nodejs/docker-node/tar.gz/b2c4882ec26580c99b471818debd76e04aac40d7"
+  ]
+}

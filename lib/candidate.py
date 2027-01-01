@@ -80,15 +80,28 @@ def check_sources(name):
 def check_notice_files(record):
     root = Path("images", record["name"], "distribution")
     args = ["docker", "run", "--rm", "--network", "none", "--entrypoint"]
-    packages = subprocess.check_output(
-        [
-            *args,
-            "dpkg-query",
-            record["image"],
-            "-W",
-            "-f=${Package} ${Version} ${source:Package} ${source:Version}\n",
-        ]
-    )
+    if record["name"] == "mysql":
+        lines = subprocess.check_output(
+            [
+                *args,
+                "rpm",
+                record["image"],
+                "-qa",
+                "--qf",
+                "%{NAME} %{VERSION}-%{RELEASE} %{SOURCERPM}\n",
+            ]
+        )
+        packages = b"".join(sorted(lines.splitlines(keepends=True)))
+    else:
+        packages = subprocess.check_output(
+            [
+                *args,
+                "dpkg-query",
+                record["image"],
+                "-W",
+                "-f=${Package} ${Version} ${source:Package} ${source:Version}\n",
+            ]
+        )
     if packages != (root / "packages").read_bytes():
         raise ValueError("package inventory differs from reviewed source")
     expected = "".join(

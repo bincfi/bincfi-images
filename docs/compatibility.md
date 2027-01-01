@@ -18,3 +18,17 @@ musl, other architectures and custom security profiles are outside the
 tested scope. Never mount over the loader, entrypoint or /var/lib/bincfi.
 Unprepared libraries can cause a deny-mode failure. Review each new digest
 and test the actual workload before adopting it.
+
+## Cloud profiles
+
+HAProxy needs a site configuration. Node runs an HTTP example. WordPress
+covers setup before connecting a database. The three database profiles use
+fresh volumes and confirm a row survives restart. Server worker counts can
+change, so Apache, WordPress and PostgreSQL compare sets of effective UIDs
+while checking every observed worker's mappings.
+
+The six Debian reference builds are paired with the uninstrumented
+recipes under each service's base directory. They have no upstream
+image substitution guarantee. ImageMagick is a one-shot CLI. Its test
+samples a process waiting for input and runs two independent conversions.
+OpenSSH covers only the listening daemon and its protocol banner.

@@ -7,11 +7,12 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
 from lib.build import catalog, inspect, out, run
-from lib.candidate import check_sources, eligible, sha
+from lib.candidate import check_sources, eligible, selection, sha
 
 REPO = "bincfi/bincfi-images"
 
@@ -127,10 +128,30 @@ def push(image, ref):
     run("docker", "push", ref)
 
 
+def public_pull(config, ref):
+    # GHCR creates private packages on the first push. Give the owner time
+    # to change visibility, keeping the alias checks in this approved job.
+    for attempt in range(41):
+        pull = subprocess.run(
+            ["docker", "--config", config, "pull", ref], capture_output=True, text=True
+        )
+        if pull.returncode == 0:
+            return pull.stdout
+        if attempt == 40 or "unauthorized" not in pull.stderr.lower():
+            raise RuntimeError(pull.stderr)
+        if not attempt:
+            name = ref.split("/")[-1].split(":")[0]
+            print(
+                f"::warning::Anonymous pull unauthorized. Review visibility at https://github.com/orgs/bincfi/packages/container/{name}/settings",
+                flush=True,
+            )
+        time.sleep(15)
+
+
 def anonymous(ref, image):
     repo = ref.rsplit(":", 1)[0]
     with tempfile.TemporaryDirectory() as config:
-        result = out("docker", "--config", config, "pull", ref)
+        result = public_pull(config, ref)
         require(inspect(ref)["Id"] == image, "unexpected public tag")
         digest = re.search(r"Digest: (sha256:[a-f0-9]{64})", result)
         require(digest, "registry did not return a digest")
@@ -220,12 +241,19 @@ def main():
     name = os.environ["SERVICE"]
     number = os.environ["BUILD_RUN"]
     revision = out("git", "rev-parse", "HEAD")
+    if sys.argv[1] == "gate":
+        require(name.strip() != "all", "list the services reviewed for publication")
+        names = selection(name, "")
+        attempts = {gate(service, number, revision) for service in names}
+        require(len(attempts) == 1, "build attempt changed during preflight")
+        for service in names:
+            check_sources(service)
+        with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
+            print("attempt=" + attempts.pop(), file=stream)
+            print("services=" + json.dumps(names), file=stream)
+        return
     attempt = gate(name, number, revision)
     check_sources(name)
-    if sys.argv[1] == "gate":
-        with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
-            print("attempt=" + attempt, file=stream)
-        return
     require(
         sys.argv[1] == "promote" and attempt == os.environ["ATTEMPT"],
         "build attempt changed",
