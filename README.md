@@ -1,8 +1,60 @@
 # binCFI images
 
-Independent, on-demand builds of upstream Linux amd64 service images with
-[binCFI](https://github.com/bincfi/binCFI) protection. This project is for
-evaluation. No image has been approved for public distribution yet.
+Build one hardened Linux amd64 image per service, independently of
+[binCFI](https://github.com/bincfi/binCFI) releases and
+[bincfi-eval](https://github.com/bincfi/bincfi-eval). This project consumes
+published PyPI wheels. **No GHCR images are approved for distribution.**
+Use disposable data for evaluation. Read the [security boundary](SECURITY.md).
 
-The project consumes released PyPI wheels. It never updates either binCFI
-or its [evaluation harness](https://github.com/bincfi/bincfi-eval).
+## Try a service locally
+
+Use a Linux amd64 Docker host with Compose v2, Python 3.11 or newer,
+Git and OpenSSL. Run from a checkout with Docker access. The first build
+downloads the pinned upstream and observer images and builds the toolkit.
+
+```sh
+./bci list
+./bci build nginx --bincfi 0.5.0
+./bci verify nginx
+./bci report nginx
+docker run --rm -p 127.0.0.1:8080:80 bci-local/nginx:0.5.0
+```
+
+Visit [localhost](http://127.0.0.1:8080/). In an existing supported Compose
+configuration, replace only the image reference. For a disposable example
+with a fresh volume, run the following in this checkout.
+
+```sh
+export IMAGE=bci-local/redis:0.5.0
+./bci build redis
+./bci test redis
+docker compose -p bci-example -f images/redis/compose.yaml up -d
+docker compose -p bci-example -f images/redis/compose.yaml exec redis redis-cli ping
+docker compose -p bci-example -f images/redis/compose.yaml down
+```
+
+Each example defaults to its upstream tag when IMAGE is unset. The automated
+comparison uses the **digest** in [catalog.toml](catalog.toml). The public
+tag may move. Use `all` to select all implemented services. `test` and
+`verify` run the same full comparison. A new build replaces the last local
+build record for that service. `--upstream-tag` accepts one test tag for
+one service and still requires a matching entrypoint checksum.
+Other stable binCFI versions must provide compatible wheel assets.
+
+## Coverage
+
+| Service | Pinned upstream version | Mode | Status |
+| --- | --- | --- | --- |
+| [NGINX](images/nginx/README.md) | 1.30.9 | prewarm + deny | experimental |
+| [Redis](images/redis/README.md) | 7.4.12 | prewarm + deny | experimental |
+| [Valkey](images/valkey/README.md) | 9.1.5 | prewarm + deny | experimental |
+| [Memcached](images/memcached/README.md) | 1.6.47 | prewarm + deny | experimental |
+
+The remaining 13 catalog entries are planned. HAProxy, Apache, PostgreSQL,
+MySQL, MariaDB, WordPress, Node, BIND 9, Unbound, Squid, ImageMagick, PyApp
+and SSH have no build recipes here yet.
+
+Review the [compatibility contract](docs/compatibility.md),
+[build and test design](docs/architecture.md),
+[troubleshooting guide](docs/troubleshooting.md) and
+[guide to adding images](docs/adding-an-image.md).

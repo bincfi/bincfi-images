@@ -1,0 +1,6 @@
+services:
+  redis:
+    image: ${IMAGE:-redis:7.4-bookworm}
+    volumes: ["data:/data"]
+volumes:
+  data: {}

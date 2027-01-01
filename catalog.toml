@@ -1,0 +1,101 @@
+[defaults]
+bincfi_version = "0.5.0"
+wheel_sha256 = "6a5e3b5a67fef918eda248ce5a9bb9634b68fdf618c37108d6f72a052032a4aa"
+platform = "linux/amd64"
+mode = "deny"
+
+[images.nginx]
+upstream = "nginx:1.30-trixie"
+digest = "sha256:3365b0811db5367912f2591c660ec6b4ec3795f3a9e02f675104d1bd25bbb652"
+entry_sha256 = "3372fd90162da30d09f62c245e9c6bfd620fb0bb5b48ab54b16e804c2b9e8aae"
+entry = "/docker-entrypoint.sh"
+program = "/usr/sbin/nginx"
+version = "1.30.9"
+port = 80
+status = "experimental"
+publish = false
+
+[images.redis]
+upstream = "redis:7.4-bookworm"
+digest = "sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669"
+entry_sha256 = "f8122ddc0eb2ae6ca7762725999f08b2ee7a6975da54e9061feee88f6d4ab2bb"
+entry = "/usr/local/bin/docker-entrypoint.sh"
+program = "/usr/local/bin/redis-server"
+version = "7.4.12"
+port = 6379
+status = "experimental"
+publish = false
+
+[images.valkey]
+upstream = "valkey/valkey:9.1"
+digest = "sha256:9ab374a75bc29ec827307db7fb922365ce1e0af211366a886cbf4cc1aa74d93b"
+entry_sha256 = "2a8a83f3265e56d6282b715b9101efa590e1c9c096283aa08df97087fce8c30a"
+entry = "/usr/local/bin/docker-entrypoint.sh"
+program = "/usr/local/bin/valkey-server"
+version = "9.1.5"
+port = 6379
+status = "experimental"
+publish = false
+
+[images.memcached]
+upstream = "memcached:1.6-trixie"
+digest = "sha256:7556bda7586467eb8af585e31bb15d105885ca3aab93e4f60c05178e3ca733ea"
+entry_sha256 = "d91f0a6a6429ed35c4cf8f25d95fc4cebebfd332c25b369c7db9a369098e6317"
+entry = "/usr/local/bin/docker-entrypoint.sh"
+program = "/usr/local/bin/memcached"
+version = "1.6.47"
+port = 11211
+status = "experimental"
+publish = false
+
+[images.haproxy]
+status = "planned"
+publish = false
+
+[images.apache]
+status = "planned"
+publish = false
+
+[images.postgresql]
+status = "planned"
+publish = false
+
+[images.mysql]
+status = "planned"
+publish = false
+
+[images.mariadb]
+status = "planned"
+publish = false
+
+[images.wordpress]
+status = "planned"
+publish = false
+
+[images.node]
+status = "planned"
+publish = false
+
+[images.bind9]
+status = "planned"
+publish = false
+
+[images.unbound]
+status = "planned"
+publish = false
+
+[images.squid]
+status = "planned"
+publish = false
+
+[images.imagemagick]
+status = "planned"
+publish = false
+
+[images.pyapp]
+status = "planned"
+publish = false
+
+[images.ssh]
+status = "planned"
+publish = false
