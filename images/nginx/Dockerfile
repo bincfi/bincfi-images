@@ -11,6 +11,7 @@ ARG ENTRY_SHA
 RUN /opt/bincfi/bin/python3.12 -I /tmp/prepare.py /usr/sbin/nginx /docker-entrypoint.sh "$ENTRY_SHA"
 
 FROM base
+COPY notices/ /usr/share/doc/bincfi-images/
 COPY --from=prepare /tmp/protected-entry /docker-entrypoint.sh
 COPY --from=prepare /lib64/ld-bincfi64.so.2 /lib64/ld-bincfi64.so.2
 COPY --from=prepare /var/lib/bincfi /var/lib/bincfi

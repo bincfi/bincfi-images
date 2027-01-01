@@ -1,0 +1,3 @@
+2027-01-01  binCFI project
+Changed the NGINX entrypoint and added the rewritten loader and instrumented
+copies described in README.md. The image creation time records each build.
