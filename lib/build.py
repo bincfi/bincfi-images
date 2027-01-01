@@ -77,7 +77,9 @@ def build(name, version, override=None):
     if not re.fullmatch(r"\d+\.\d+\.\d+", version):
         raise ValueError("expected stable binCFI version")
     repo = cfg["upstream"].split(":")[0]
-    if override:
+    if override and override == cfg.get("test_tag"):
+        digest = cfg["test_digest"]
+    elif override:
         if not re.fullmatch(r"[A-Za-z0-9._-]+", override):
             raise ValueError("expected tag only")
         run("docker", "pull", "--platform", "linux/amd64", repo + ":" + override)
@@ -126,6 +128,8 @@ def build(name, version, override=None):
     if not modules or any(not re.fullmatch(r"/[a-zA-Z0-9._+/-]+", m) for m in modules):
         raise ValueError("unexpected upstream library paths")
     tag = "bci-local/" + name + ":" + version
+    if name == "redis":
+        tag = f"bci-local/redis:{app}-bincfi{version}"
     revision = out("git", "rev-parse", "HEAD")
     with tempfile.TemporaryDirectory() as tmp:
         for path in [
@@ -135,7 +139,15 @@ def build(name, version, override=None):
         ]:
             shutil.copy(path, tmp)
         notices = Path("images", name, "distribution", "notices")
-        if notices.is_dir():
+        if name == "redis" and (
+            digest != cfg["digest"] or version != defaults["bincfi_version"]
+        ):
+            testing = Path(tmp, "notices")
+            testing.mkdir()
+            (testing / "README.md").write_text(
+                f"Redis {app} with binCFI {version}. Local evaluation only. See https://redis.io/legal/licenses/ for terms.\n"
+            )
+        elif notices.is_dir():
             shutil.copytree(notices, Path(tmp, "notices"))
         with Path(tmp, "prewarm.txt").open("a") as paths:
             paths.write("\n" + "\n".join(modules) + "\n")

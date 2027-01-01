@@ -18,12 +18,14 @@ sources = "https://github.com/bincfi/bincfi-images/releases/tag/nginx-1.30.9-sou
 source_sha256 = "1271f2632959fd88ca88bdb7370c55a838330405742541608be81d06fdc9bd28"
 
 [images.redis]
-upstream = "redis:7.4-bookworm"
-digest = "sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669"
+upstream = "redis:7.2-bookworm"
+digest = "sha256:6a8e28edea75d4d5e9c98447447cc6c69f5ddb451f79177b10d76e877a6bdee5"
+test_tag = "7.4.12-bookworm"
+test_digest = "sha256:19f8c410eb398a34e767a57c9fd37cb9fb6e8c7b34439db8e8b856d861c10669"
 entry_sha256 = "f8122ddc0eb2ae6ca7762725999f08b2ee7a6975da54e9061feee88f6d4ab2bb"
 entry = "/usr/local/bin/docker-entrypoint.sh"
 program = "/usr/local/bin/redis-server"
-version = "7.4.12"
+version = "7.2.17"
 port = 6379
 status = "experimental"
 publish = false

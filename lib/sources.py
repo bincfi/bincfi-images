@@ -18,6 +18,16 @@ TOOLS = {
     ),
 }
 EXTRA = {
+    "redis": {
+        "redis.tar.gz": (
+            "c4a315a3ab32d864624605a7faf70df906f05a186054bfb84997c78440660748",
+            "https://codeload.github.com/redis/redis/tar.gz/refs/tags/7.2.17",
+        ),
+        "docker-redis.tar.gz": (
+            "c5e134fcdb939d0fca2fd9d98e53a47209003b6c4c77c542f028a0e8e9d07ee0",
+            "https://codeload.github.com/redis/docker-library-redis/tar.gz/f40d1b25dbd4ab13868e764644d5e7298b3440c8",
+        ),
+    },
     "nginx": {
         "docker-nginx.tar.gz": (
             "10f5d1307afc8645caa52c1913f12864b0cc9013da4c97cc4b0f6c0974bc0020",

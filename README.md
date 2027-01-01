@@ -26,12 +26,12 @@ configuration, replace only the image reference. For a disposable example
 with a fresh volume, run the following in this checkout.
 
 ```sh
-export IMAGE=bci-local/redis:0.5.0
+export IMAGE=bci-local/redis:7.2.17-bincfi0.5.0
 ./bci build redis
 ./bci test redis
-docker compose -p bci-example -f images/redis/compose.yaml up -d
-docker compose -p bci-example -f images/redis/compose.yaml exec redis redis-cli ping
-docker compose -p bci-example -f images/redis/compose.yaml down
+docker compose -p bci-redis72 -f images/redis/compose.yaml up -d
+docker compose -p bci-redis72 -f images/redis/compose.yaml exec redis redis-cli ping
+docker compose -p bci-redis72 -f images/redis/compose.yaml down
 ```
 
 Each example defaults to its upstream tag when IMAGE is unset. The automated
@@ -47,7 +47,7 @@ Other stable binCFI versions must provide compatible wheel assets.
 | Service | Pinned upstream version | Mode | Status |
 | --- | --- | --- | --- |
 | [NGINX](images/nginx/README.md) | 1.30.9 | prewarm + deny | verified |
-| [Redis](images/redis/README.md) | 7.4.12 | prewarm + deny | experimental |
+| [Redis](images/redis/README.md) | 7.2.17 | prewarm + deny | experimental |
 | [Valkey](images/valkey/README.md) | 9.1.5 | prewarm + deny | verified |
 | [Memcached](images/memcached/README.md) | 1.6.47 | prewarm + deny | verified |
 

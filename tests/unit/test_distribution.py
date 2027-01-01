@@ -187,3 +187,22 @@ class Distribution(unittest.TestCase):
                     "images", service, "distribution", "notices", "README.md"
                 )
                 self.assertIn(item["sources"], notices.read_text())
+
+    def test_redis_74_is_test_only(self):
+        data = catalog()
+        redis = data["images"]["redis"]
+        self.assertEqual(redis["test_tag"], "7.4.12-bookworm")
+        self.assertNotEqual(redis["test_digest"], redis["digest"])
+        self.assertEqual(redis["version"], "7.2.17")
+        redis["publish"] = True
+        record = {
+            "name": "redis",
+            "application": "7.4.12",
+            "upstream": "redis@" + redis["test_digest"],
+            "wheel": data["defaults"]["wheel_sha256"],
+            "bincfi": data["defaults"]["bincfi_version"],
+            "override": redis["test_tag"],
+        }
+        with patch("lib.candidate.catalog", return_value=data):
+            self.assertFalse(eligible(record))
+            self.assertFalse(eligible({**record, "override": None}))
