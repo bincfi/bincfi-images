@@ -292,7 +292,12 @@ class Distribution(unittest.TestCase):
         items = catalog()["images"]
         self.assertEqual(
             {k for k, v in items.items() if v["publish"]},
-            {"nginx", "valkey", "memcached", "redis"},
+            set(
+                (
+                    "nginx redis valkey memcached haproxy apache postgresql mysql "
+                    "mariadb wordpress node bind9 unbound squid imagemagick pyapp ssh"
+                ).split()
+            ),
         )
         for service in selected("all"):
             item = items[service]

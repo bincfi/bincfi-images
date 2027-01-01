@@ -67,8 +67,10 @@ program = "/usr/local/sbin/haproxy"
 version = "3.2.31"
 port = 8080
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "954006f9e632c32c36609737a4d13bf7a54a1029281e966506f9f7b057da48fb"
 
 [images.apache]
 upstream = "httpd:2.4-trixie"
@@ -79,8 +81,10 @@ program = "/usr/local/apache2/bin/httpd"
 version = "2.4.72"
 port = 80
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "66acd05907b98f660010eb9a9c23ae15d615d37201ccac62231701abb47b0f9d"
 
 [images.postgresql]
 upstream = "postgres:17-bookworm"
@@ -91,8 +95,10 @@ program = "/usr/lib/postgresql/17/bin/postgres"
 version = "17.12"
 port = 5432
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "9077ff06d036aba748a48d48be0cb0c09ed7956f6b75e459ceae41f81e45a73a"
 
 [images.mysql]
 upstream = "mysql:8.4"
@@ -103,8 +109,10 @@ program = "/usr/sbin/mysqld"
 version = "8.4.13.1"
 port = 3306
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "59004cc7af502efd9fddf64c2c77916b8730c494d95cfbead42b2fdd5fa0a0c8"
 
 [images.mariadb]
 upstream = "mariadb:11.4"
@@ -115,8 +123,10 @@ program = "/usr/sbin/mariadbd"
 version = "11.4.14"
 port = 3306
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "e3bc04cd76facb05641abe83f879a4d6ebdb4a7b3df846fa2eb115935673524e"
 
 [images.wordpress]
 upstream = "wordpress:php8.4-apache"
@@ -127,8 +137,10 @@ program = "/usr/sbin/apache2"
 version = "7.2"
 port = 80
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "c2db14dc85ee15f73ad0c4a06bdb74f84770113c55bb7c12262dc1cf56701f96"
 
 [images.node]
 upstream = "node:22-bookworm-slim"
@@ -139,8 +151,10 @@ program = "/usr/local/bin/node"
 version = "22.24.0"
 port = 8080
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "ce1d9145f34f3934633ca53bbe773001e7e4d2ca4a2ea459224ca8dd402774d1"
 
 [images.bind9]
 upstream = "debian:trixie-slim"
@@ -152,8 +166,10 @@ version = "9.20.30"
 port = 53
 reference = true
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "57e91388796ee00c83c6c673513cf1cc771c60d54d90550a0322cd066c9f2570"
 
 [images.unbound]
 upstream = "debian:trixie-slim"
@@ -165,8 +181,10 @@ version = "1.26.3"
 port = 53
 reference = true
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "3e988639cbfb2c89b149b8541f8ee98d9f8751b261552fe05b2ef12d7cafab5d"
 
 [images.squid]
 upstream = "debian:trixie-slim"
@@ -179,8 +197,10 @@ port = 3128
 reference = true
 mapped_program = "/usr/sbin/squid-gnutls"
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "16b3c2a090d3f8dc880c5a3ddc6eb89c6ea159a255c2c4940d85dd5af44c2fff"
 
 [images.imagemagick]
 upstream = "debian:trixie-slim"
@@ -193,8 +213,10 @@ port = 0
 reference = true
 mapped_program = "/usr/bin/magick-im7.q16"
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "4be8e3a934cf1e682e34654f9ff462965766754c9be9757a05f227867b8abf5e"
 
 [images.ssh]
 upstream = "debian:trixie-slim"
@@ -206,8 +228,10 @@ version = "10.0p1"
 port = 22
 reference = true
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "11b5da0f220914217003c4adb9079d8494d7e5293961be1139116c698568d7df"
 
 [images.pyapp]
 upstream = "debian:trixie-slim"
@@ -219,5 +243,7 @@ version = "0.115.11"
 port = 8000
 reference = true
 manifest = true
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1"
+source_sha256 = "326a860b0f2107b73a45b79ddbf238769f2d84a26e606bedb687c2a3af95a003"
