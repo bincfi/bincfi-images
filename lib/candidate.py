@@ -7,7 +7,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from lib.build import catalog, inspect, run, selected
 
@@ -52,7 +52,10 @@ def check_sources(name):
     item = catalog()["images"][name]
     tag = item["sources"].rsplit("/", 1)[-1]
     url = "https://api.github.com/repos/bincfi/bincfi-images/releases/tags/" + tag
-    with urlopen(url, timeout=30) as response:
+    request = Request(url)
+    if token := os.environ.get("GH_TOKEN"):
+        request.add_unredirected_header("Authorization", "Bearer " + token)
+    with urlopen(request, timeout=30) as response:
         release = json.load(response)
     if (
         release["draft"]
@@ -65,6 +68,13 @@ def check_sources(name):
         )
     ):
         raise ValueError("missing or changed corresponding source archive")
+    # No authorization header on the public download, including redirects.
+    download = f"https://github.com/bincfi/bincfi-images/releases/download/{tag}/{name}-sources.tar"
+    with urlopen(
+        Request(download, headers={"Range": "bytes=0-0"}), timeout=60
+    ) as response:
+        if not response.read(1):
+            raise ValueError("empty source archive")
 
 
 def check_notice_files(record):
