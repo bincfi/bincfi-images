@@ -237,6 +237,33 @@ def registry_login():
                 os.environ["DOCKER_CONFIG"] = previous
 
 
+def review_summary(names, number):
+    if not (path := os.getenv("GITHUB_STEP_SUMMARY")):
+        return
+    items = catalog()["images"]
+    with open(path, "a") as stream:
+        print(
+            f"### [Build {number}](https://github.com/{REPO}/actions/runs/{number})",
+            file=stream,
+        )
+        print(
+            "Review the reports and source before approving the ghcr deployment. "
+            "Package settings become available after the first push. "
+            "If the new package is private, an owner must make it public "
+            "for the anonymous pull to pass. This visibility change is irreversible.\n",
+            file=stream,
+        )
+        print("| Service | Version | Source | Package visibility |", file=stream)
+        print("| --- | --- | --- | --- |", file=stream)
+        for name in names:
+            cfg = items[name]
+            print(
+                f"| {name} | {cfg['version']} | [Archive]({cfg['sources']}) | "
+                f"[{name} settings](https://github.com/orgs/bincfi/packages/container/{name}/settings) |",
+                file=stream,
+            )
+
+
 def main():
     name = os.environ["SERVICE"]
     number = os.environ["BUILD_RUN"]
@@ -248,6 +275,7 @@ def main():
         require(len(attempts) == 1, "build attempt changed during preflight")
         for service in names:
             check_sources(service)
+        review_summary(names, number)
         with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
             print("attempt=" + attempts.pop(), file=stream)
             print("services=" + json.dumps(names), file=stream)

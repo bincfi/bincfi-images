@@ -108,13 +108,17 @@ class CloudTests(unittest.TestCase):
     def test_batch_gate(self, gate, check_sources, out):
         with tempfile.TemporaryDirectory() as tmp:
             result = Path(tmp, "outputs")
+            summary = Path(tmp, "summary")
             env = {
                 "SERVICE": "nginx,redis",
                 "BUILD_RUN": "12",
                 "GITHUB_OUTPUT": str(result),
+                "GITHUB_STEP_SUMMARY": str(summary),
             }
             with patch.dict("os.environ", env), patch("sys.argv", ["publish", "gate"]):
                 main()
+                self.assertIn("/container/redis/settings", summary.read_text())
+                self.assertNotIn("/container/mysql/settings", summary.read_text())
                 self.assertEqual(gate.call_count, 2)
                 self.assertEqual(check_sources.call_count, 2)
                 self.assertEqual(
