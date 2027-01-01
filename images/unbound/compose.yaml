@@ -1,0 +1,4 @@
+# Base image debian:trixie-slim
+services:
+  unbound:
+    image: ${IMAGE:-bci-local/unbound:0.5.0}

@@ -1,0 +1,4 @@
+# Base image debian:trixie-slim
+services:
+  squid:
+    image: ${IMAGE:-bci-local/squid:0.5.0}

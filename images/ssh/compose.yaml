@@ -1,0 +1,4 @@
+# Base image debian:trixie-slim
+services:
+  ssh:
+    image: ${IMAGE:-bci-local/ssh:0.5.0}

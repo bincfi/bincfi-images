@@ -1,0 +1,4 @@
+# Base image debian:trixie-slim
+services:
+  bind9:
+    image: ${IMAGE:-bci-local/bind9:0.5.0}

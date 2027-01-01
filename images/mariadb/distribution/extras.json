@@ -1,0 +1,14 @@
+{
+  "docker-mariadb.tar.gz": [
+    "ff07737004dc9da4ce6d11f6de36472cb1c75c1ff3e346991873159d24d1c1f5",
+    "https://codeload.github.com/MariaDB/mariadb-docker/tar.gz/611d3f9542fb72c990ade3d07117053a021f6f34"
+  ],
+  "galera.tar.gz": [
+    "7b26dbb9c9d16b3e7f6bf594fc3616948cf677bdd0c8c2cbcc4aabd85a3fedf2",
+    "https://archive.mariadb.org/mariadb-11.4.14/galera-26.4.29/src/galera-26.4.29.tar.gz"
+  ],
+  "gosu.tar.gz": [
+    "207a2045e890d3ca3326027c5f585733085960b401a49dbc00e3bb628c054cf8",
+    "https://codeload.github.com/tianon/gosu/tar.gz/refs/tags/1.20"
+  ]
+}

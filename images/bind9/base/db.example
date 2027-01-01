@@ -1,0 +1,5 @@
+$TTL 60
+@ IN SOA ns.example.test. hostmaster.example.test. ( 1 3600 600 86400 60 )
+@ IN NS ns.example.test.
+ns IN A 192.0.2.1
+www IN A 192.0.2.10

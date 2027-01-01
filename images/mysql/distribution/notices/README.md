@@ -1,0 +1,16 @@
+# mysql 8.4.13.1 with binCFI 0.5.0
+
+This is a modified Linux amd64 distribution by the binCFI project.
+Base image mysql:8.4 at `sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea`.
+We adapted /usr/local/bin/docker-entrypoint.sh to launch /usr/sbin/mysqld under
+/lib64/ld-bincfi64.so.2 and rewrote copies of the loader, application and
+shared objects. See /var/lib/bincfi/meta and MODIFIED for details.
+
+Original components retain their licenses and notices. See the adjacent
+license files, /usr/share/doc and the package sources. See runtime.LICENSE
+for the injected runtime and binCFI.LICENSE for the tools. You may modify
+and rebuild the libraries under their licenses. See each license for
+warranty exclusions. Repeat prewarming after changes.
+
+[Source archive and rebuild instructions](https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1) for the pinned image.
+Download mysql-sources.tar and verify against SHA256SUMS.

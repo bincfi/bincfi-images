@@ -1,0 +1,9 @@
+# Base image postgres:17-bookworm
+services:
+  postgresql:
+    image: ${IMAGE:-postgres:17-bookworm}
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: ["data:/var/lib/postgresql/data"]
+volumes:
+  data: {}

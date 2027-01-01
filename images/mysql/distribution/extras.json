@@ -1,0 +1,10 @@
+{
+  "docker-mysql.tar.gz": [
+    "cf0a98dfb760fcee0324b13c272d916ca882db1f529558c88236c29867c409e1",
+    "https://codeload.github.com/docker-library/mysql/tar.gz/b5f66ae30918ed92c170f6c9ba5dd662fccbe66c"
+  ],
+  "gosu-1.19.tar.gz": [
+    "cd9719b775dbfedae53923c9b0dc792b66d42c51e0b36652ed6f747fbadc0164",
+    "https://codeload.github.com/tianon/gosu/tar.gz/refs/tags/1.19"
+  ]
+}

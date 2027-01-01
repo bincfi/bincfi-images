@@ -1,0 +1,19 @@
+# Additional modules for the documented profiles
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/bmp.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/gif.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/gradient.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/gray.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/info.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/jpeg.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/label.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/null.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/png.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/rgb.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/tiff.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/txt.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/webp.so
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/xc.so
+/usr/lib/x86_64-linux-gnu/libgcc_s.so.1
+/usr/lib/x86_64-linux-gnu/libnss_dns.so.2
+/usr/lib/x86_64-linux-gnu/libnss_files.so.2
+/usr/lib/x86_64-linux-gnu/ImageMagick-7.1.1/modules-Q16/coders/pnm.so

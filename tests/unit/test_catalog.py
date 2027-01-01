@@ -10,11 +10,9 @@ from lib.prepare import adapt
 class Catalog(unittest.TestCase):
     def test_inventory(self):
         self.assertEqual(len(catalog()["images"]), 17)
-        self.assertEqual(
-            set(selected("all")), {"nginx", "redis", "valkey", "memcached"}
-        )
+        self.assertEqual(set(selected("all")), set(catalog()["images"]))
         with self.assertRaises(ValueError):
-            selected("apache")
+            selected("unknown")
 
     def test_handoff(self):
         original = b'#!/bin/sh\ninit\nexec "$@" $VALKEY_EXTRA_FLAGS\n'

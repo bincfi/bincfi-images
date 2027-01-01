@@ -8,6 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from lib.build import catalog, inspect, out, run
+from lib.profiles import conversion, fixtures, options, sql
 
 OBSERVER = (
     "python@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2"
@@ -46,7 +47,7 @@ def probe(cid, name, protected, scenario, started):
             "-I",
             "-",
             name,
-            cfg["program"],
+            cfg.get("mapped_program", cfg["program"]),
             str(cfg["port"]),
             "yes" if protected else "no",
             scenario,
@@ -54,12 +55,14 @@ def probe(cid, name, protected, scenario, started):
         ],
         input=script,
         text=True,
-        timeout=60,
+        timeout=150,
     )
     return json.loads(data)
 
 
 def config(name, custom):
+    if name not in ("nginx", "memcached", "valkey", "redis"):
+        return options(name, custom)
     if not custom:
         return {}
     if name == "nginx":
@@ -128,6 +131,7 @@ def exercise(name, image, protected, custom):
     try:
         compose("create", "--pull", "never", "--no-build")
         cid = compose("ps", "-aq", name)
+        fixtures(cid, name, custom)
         if name == "nginx" and custom:
             tls(cid)
         samples = []
@@ -135,12 +139,17 @@ def exercise(name, image, protected, custom):
             started = time.time_ns()
             run("docker", "start", cid, stdout=subprocess.DEVNULL)
             samples.append(probe(cid, name, protected, scenario, started))
-            run("docker", "stop", "-t", "15", cid, stdout=subprocess.DEVNULL)
+            sql(cid, name, custom, scenario)
+            if name == "imagemagick":
+                conversion(image, custom)
+                run("docker", "kill", cid, stdout=subprocess.DEVNULL)
+                continue
+            run("docker", "stop", "-t", "30", cid, stdout=subprocess.DEVNULL)
             if out("docker", "wait", cid) != "0":
                 raise ValueError("unclean exit")
         return samples
     except Exception:
-        if cid:
+        if cid and name not in ("postgresql", "mysql", "mariadb"):
             run("docker", "logs", "--tail", "16", cid)
         raise
     finally:
@@ -156,7 +165,11 @@ def check(name, action):
     report.unlink(missing_ok=True)
     record = json.loads((folder / "build.json").read_text())
     image = record["tag"]
-    orig = inspect(record["upstream"])["Config"]
+    baseline_image = record.get("baseline", record["upstream"])
+    original = inspect(baseline_image)
+    if original["Id"] != record.get("baseline_id", original["Id"]):
+        raise ValueError("baseline changed")
+    orig = original["Config"]
     result = inspect(image)
     if result["Id"] != record["image"]:
         raise ValueError("tag changed")
@@ -194,7 +207,7 @@ def check(name, action):
             "--entrypoint",
             "/lib64/ld-bincfi64.so.2",
             image,
-            "/usr/bin/true",
+            "/usr/bin/rpm" if name == "mysql" else "/usr/bin/true",
         ],
         capture_output=True,
         text=True,
@@ -203,7 +216,7 @@ def check(name, action):
         raise ValueError("deny check failed " + missed.stderr)
     for custom in [False, True]:
         case = "custom" if custom else "default"
-        baseline = exercise(name, record["upstream"], False, custom)
+        baseline = exercise(name, baseline_image, False, custom)
         protected = exercise(name, image, True, custom)
         if [s["users"] for s in baseline] != [s["users"] for s in protected]:
             raise ValueError("server users differ")

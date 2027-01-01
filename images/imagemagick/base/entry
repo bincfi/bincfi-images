@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+set -- /usr/bin/magick "$@"
+exec "$@"

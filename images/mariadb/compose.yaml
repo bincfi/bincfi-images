@@ -1,0 +1,9 @@
+# Base image mariadb:11.4
+services:
+  mariadb:
+    image: ${IMAGE:-mariadb:11.4}
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?set MARIADB_ROOT_PASSWORD}
+    volumes: ["data:/var/lib/mysql"]
+volumes:
+  data: {}

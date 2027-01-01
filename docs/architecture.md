@@ -4,7 +4,10 @@
    application version. Resolve the selected stable binCFI wheel on PyPI and
    check its SHA-256 against PyPI and the reviewed pin for the default version.
    Extract the Docker assets and install those same wheel bytes in a tools stage.
-2. Run the upstream service with the custom fixture and restart it. Record
+2. For Debian reference profiles first build the unprotected comparison
+   image from the pinned base and package recipe. Profiles with a reviewed
+   manifest use the modules listed in prewarm.txt plus linked dependencies.
+   For live discovery, run the upstream service with the custom fixture and restart it. Record
    executable shared objects observed before and after each workload. Include
    these in preparation alongside the server, its linked dependencies and
    explicit modules in prewarm.txt. A snapshot can miss short-lived modules.

@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from lib.build import catalog, inspect, out, run
-from lib.candidate import check_sources, eligible, sha
+from lib.candidate import check_sources, eligible, selection, sha
 
 REPO = "bincfi/bincfi-images"
 
@@ -220,12 +220,19 @@ def main():
     name = os.environ["SERVICE"]
     number = os.environ["BUILD_RUN"]
     revision = out("git", "rev-parse", "HEAD")
+    if sys.argv[1] == "gate":
+        require(name.strip() != "all", "list the services reviewed for publication")
+        names = selection(name, "")
+        attempts = {gate(service, number, revision) for service in names}
+        require(len(attempts) == 1, "build attempt changed during preflight")
+        for service in names:
+            check_sources(service)
+        with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
+            print("attempt=" + attempts.pop(), file=stream)
+            print("services=" + json.dumps(names), file=stream)
+        return
     attempt = gate(name, number, revision)
     check_sources(name)
-    if sys.argv[1] == "gate":
-        with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
-            print("attempt=" + attempt, file=stream)
-        return
     require(
         sys.argv[1] == "promote" and attempt == os.environ["ATTEMPT"],
         "build attempt changed",

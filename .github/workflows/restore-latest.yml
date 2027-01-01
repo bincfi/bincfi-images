@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [nginx, redis, valkey, memcached]
+        service: [nginx, redis, valkey, memcached, haproxy, apache, postgresql, mysql, mariadb, wordpress, node, bind9, unbound, squid, imagemagick, pyapp, ssh]
     environment: ghcr
     concurrency: publish-${{ matrix.service }}
     permissions:

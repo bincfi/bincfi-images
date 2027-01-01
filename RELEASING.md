@@ -19,7 +19,7 @@ local verification, install Syft 1.58.0 and run `python3 -m lib.candidate nginx`
 This writes an image archive under the ignored build directory.
 
 For services without distribution approval, the build uploads only reports, SPDX inventories and checksums.
-The pinned NGINX, Redis 7.2, Valkey and Memcached builds also upload tested archives.
+Approved builds at the catalog pins also upload tested archives.
 Override builds and builds with a different wheel cannot be promoted.
 
 ## Enable a service after review
@@ -42,10 +42,12 @@ Override builds and builds with a different wheel cannot be promoted.
    archive and evidence for that attempt. A failed matrix, expired artifact,
    missing reviewer rule or later main commit blocks publication.
 
-## Promote one tested image
+## Promote tested images
 
 Select **Actions → Publish reviewed image** on main and enter the service
-and build run ID. Review the environment request against the run and commit.
+or a comma-separated list of services from one successful build and enter
+the build run ID. Each service is checked separately and receives its own
+publication job and concurrency lock. Review the environment request against the run and commit.
 The job rechecks the build origin, attempt, checksums, catalog and image
 identity. It loads the saved archive without rebuilding.
 

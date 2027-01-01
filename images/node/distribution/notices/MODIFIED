@@ -1,0 +1,2 @@
+2027-01-01  binCFI project
+Adapted node startup and instrumented the loader, executable and shared libraries.

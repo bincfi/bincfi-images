@@ -31,7 +31,7 @@ class Distribution(unittest.TestCase):
         for names, tag in [
             ("all", "test"),
             ("redis,redis", ""),
-            ("apache", ""),
+            ("unknown", ""),
             ("nginx,", ""),
             ("", ""),
         ]:

@@ -1,0 +1,5 @@
+# Base image debian:trixie-slim
+services:
+  imagemagick:
+    image: ${IMAGE:-bci-local/imagemagick:0.5.0}
+    command: ["-size", "8x4", "xc:red", "-resize", "2x1!", "-format", "%wx%h", "info:"]

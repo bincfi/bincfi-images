@@ -1,0 +1,10 @@
+{
+  "docker-postgres.tar.gz": [
+    "629b0b723fb5ab8884f00a4e00ee8c54929cc998ee008b0e3b23fc11db92804a",
+    "https://codeload.github.com/docker-library/postgres/tar.gz/5f4fd2610c1a678ef1bc7ec2962e39f32d895387"
+  ],
+  "gosu.tar.gz": [
+    "207a2045e890d3ca3326027c5f585733085960b401a49dbc00e3bb628c054cf8",
+    "https://codeload.github.com/tianon/gosu/tar.gz/refs/tags/1.20"
+  ]
+}

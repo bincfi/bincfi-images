@@ -1,0 +1,16 @@
+# node 22.24.0 with binCFI 0.5.0
+
+This is a modified Linux amd64 distribution by the binCFI project.
+Base image node:22-bookworm-slim at `sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e`.
+We adapted /usr/local/bin/docker-entrypoint.sh to launch /usr/local/bin/node under
+/lib64/ld-bincfi64.so.2 and rewrote copies of the loader, application and
+shared objects. See /var/lib/bincfi/meta and MODIFIED for details.
+
+Original components retain their licenses and notices. See the adjacent
+license files, /usr/share/doc and the package sources. See runtime.LICENSE
+for the injected runtime and binCFI.LICENSE for the tools. You may modify
+and rebuild the libraries under their licenses. See each license for
+warranty exclusions. Repeat prewarming after changes.
+
+[Source archive and rebuild instructions](https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1) for the pinned image.
+Download node-sources.tar and verify against SHA256SUMS.
