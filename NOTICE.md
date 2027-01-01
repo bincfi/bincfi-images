@@ -19,3 +19,5 @@ source distribution location before enabling publication.
 [Valkey modifications and notices](images/valkey/distribution/notices/README.md)
 
 [Memcached modifications and notices](images/memcached/distribution/notices/README.md)
+
+[Redis 7.2.17 modifications and notices](images/redis/distribution/notices/README.md)

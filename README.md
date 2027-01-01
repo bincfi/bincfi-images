@@ -3,7 +3,7 @@
 Build one hardened Linux amd64 image per service, independently of
 [binCFI](https://github.com/bincfi/binCFI) releases and
 [bincfi-eval](https://github.com/bincfi/bincfi-eval). This project consumes
-published PyPI wheels. The pinned NGINX, Valkey and Memcached images are
+published PyPI wheels. The pinned NGINX, Redis 7.2, Valkey and Memcached images are
 eligible for reviewed publication.
 Use disposable data for evaluation. Read the [security boundary](SECURITY.md).
 
@@ -26,12 +26,12 @@ configuration, replace only the image reference. For a disposable example
 with a fresh volume, run the following in this checkout.
 
 ```sh
-export IMAGE=bci-local/redis:0.5.0
+export IMAGE=bci-local/redis:7.2.17-bincfi0.5.0
 ./bci build redis
 ./bci test redis
-docker compose -p bci-example -f images/redis/compose.yaml up -d
-docker compose -p bci-example -f images/redis/compose.yaml exec redis redis-cli ping
-docker compose -p bci-example -f images/redis/compose.yaml down
+docker compose -p bci-redis72 -f images/redis/compose.yaml up -d
+docker compose -p bci-redis72 -f images/redis/compose.yaml exec redis redis-cli ping
+docker compose -p bci-redis72 -f images/redis/compose.yaml down
 ```
 
 Each example defaults to its upstream tag when IMAGE is unset. The automated
@@ -47,7 +47,7 @@ Other stable binCFI versions must provide compatible wheel assets.
 | Service | Pinned upstream version | Mode | Status |
 | --- | --- | --- | --- |
 | [NGINX](images/nginx/README.md) | 1.30.9 | prewarm + deny | verified |
-| [Redis](images/redis/README.md) | 7.4.12 | prewarm + deny | experimental |
+| [Redis](images/redis/README.md) | 7.2.17 | prewarm + deny | verified |
 | [Valkey](images/valkey/README.md) | 9.1.5 | prewarm + deny | verified |
 | [Memcached](images/memcached/README.md) | 1.6.47 | prewarm + deny | verified |
 
@@ -71,7 +71,8 @@ Run workflow**. Select `nginx,redis` or `all`. Each service gets its own
 job, test report and SPDX inventory. Leave the version blank for the reviewed
 PyPI pin. A pull request, push or binCFI release never starts an image build.
 The separate [publication procedure](RELEASING.md) requires a reviewed source archive and environment approval.
-See the [NGINX sources](https://github.com/bincfi/bincfi-images/releases/tag/nginx-1.30.9-sources-bincfi0.5.0-r1) and
+See the [NGINX sources](https://github.com/bincfi/bincfi-images/releases/tag/nginx-1.30.9-sources-bincfi0.5.0-r1),
+[Redis sources](https://github.com/bincfi/bincfi-images/releases/tag/redis-7.2.17-sources-bincfi0.5.0-r1) and
 [Valkey and Memcached sources](https://github.com/bincfi/bincfi-images/releases/tag/valkey-9.1.5-memcached-1.6.47-sources-bincfi0.5.0-r1).
 No GHCR pull commands are advertised until a release passes
 anonymous digest verification.

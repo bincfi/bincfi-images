@@ -19,7 +19,7 @@ local verification, install Syft 1.58.0 and run `python3 -m lib.candidate nginx`
 This writes an image archive under the ignored build directory.
 
 For services without distribution approval, the build uploads only reports, SPDX inventories and checksums.
-The pinned NGINX, Valkey and Memcached builds also upload tested archives.
+The pinned NGINX, Redis 7.2, Valkey and Memcached builds also upload tested archives.
 Override builds and builds with a different wheel cannot be promoted.
 
 ## Enable a service after review
@@ -62,6 +62,7 @@ from release.json in production-like tests. No global latest tag is used.
 A first GHCR push can leave a private package. If the versioned tag pushed
 successfully but the anonymous pull returned unauthorized, open the package
 settings for [NGINX](https://github.com/orgs/bincfi/packages/container/nginx/settings),
+[Redis](https://github.com/orgs/bincfi/packages/container/redis/settings),
 [Valkey](https://github.com/orgs/bincfi/packages/container/valkey/settings)
 or [Memcached](https://github.com/orgs/bincfi/packages/container/memcached/settings).
 After checking the intended package and its contents, its owner can use

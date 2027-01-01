@@ -62,7 +62,11 @@ class Sources(unittest.TestCase):
     def test_service_sources(self):
         from lib.build import catalog
 
-        for name, binaries, sources in [("memcached", 82, 57), ("valkey", 79, 56)]:
+        for name, binaries, sources in [
+            ("memcached", 82, 57),
+            ("valkey", 79, 56),
+            ("redis", 89, 64),
+        ]:
             with self.subTest(name=name):
                 root = Path("images", name, "distribution")
                 files = inputs(name)

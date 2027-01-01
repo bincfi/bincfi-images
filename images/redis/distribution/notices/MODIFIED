@@ -1,0 +1,3 @@
+2027-01-01  binCFI project
+Adapted the Redis entrypoint and added instrumented copies of the server,
+loader and shared libraries. See README.md for details.
