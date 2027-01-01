@@ -69,9 +69,11 @@ existing tag. Future publications need no separate step.
 
 ## Failure and rollback
 
-A first GHCR push can leave a private package. If the versioned tag pushed
-successfully but the anonymous pull returned unauthorized, open the package
-settings for [NGINX](https://github.com/orgs/bincfi/packages/container/nginx/settings),
+A first GHCR push can leave a private package. If the anonymous pull
+returns unauthorized, the job logs a package settings link and retries
+for ten minutes before failing. No alias moves until public verification
+passes. Open the service under [organization packages](https://github.com/orgs/bincfi/packages)
+and select **Package settings**. For example, see [NGINX](https://github.com/orgs/bincfi/packages/container/nginx/settings),
 [Redis](https://github.com/orgs/bincfi/packages/container/redis/settings),
 [Valkey](https://github.com/orgs/bincfi/packages/container/valkey/settings)
 or [Memcached](https://github.com/orgs/bincfi/packages/container/memcached/settings).

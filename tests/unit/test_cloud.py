@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 import hashlib
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,11 +10,32 @@ from unittest.mock import patch
 from lib.build import catalog, selected
 from lib.prepare import adapt
 from lib.profiles import options, sql
-from lib.publish import main
+from lib.publish import main, public_pull
 from lib.sources import inputs, rpm_sources
 
 
 class CloudTests(unittest.TestCase):
+    @patch("lib.publish.time.sleep")
+    @patch("lib.publish.subprocess.run")
+    @patch("builtins.print")
+    def test_first_pull_waits_for_public_visibility_only(self, log, run, sleep):
+        ref = "ghcr.io/bincfi/ssh:example"
+        blocked = subprocess.CompletedProcess([], 1, stderr="unauthorized")
+        ok = subprocess.CompletedProcess([], 0, stdout="digest")
+        run.side_effect = [blocked, ok]
+        self.assertEqual(public_pull("empty", ref), "digest")
+        self.assertEqual(
+            run.call_args.args[0], ["docker", "--config", "empty", "pull", ref]
+        )
+        sleep.assert_called_once_with(15)
+        run.side_effect = [subprocess.CompletedProcess([], 1, stderr="bad manifest")]
+        with self.assertRaisesRegex(RuntimeError, "bad manifest"):
+            public_pull("empty", ref)
+        run.side_effect = [blocked] * 41
+        with self.assertRaisesRegex(RuntimeError, "unauthorized"):
+            public_pull("empty", ref)
+        self.assertEqual(sleep.call_count, 41)
+
     def test_sources(self):
         for name in selected("all"):
             with self.subTest(name=name):

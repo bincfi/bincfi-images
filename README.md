@@ -49,12 +49,14 @@ docker compose -p bci-redis72 -f images/redis/compose.yaml exec redis redis-cli 
 docker compose -p bci-redis72 -f images/redis/compose.yaml down
 ```
 
-Each example defaults to its upstream tag when IMAGE is unset. The automated
+When IMAGE is unset, upstream examples use the original image tag and
+reference examples use the local hardened build. The automated
 comparison uses the **digest** in [catalog.toml](catalog.toml). The public
 tag may move. Use `all` to select all implemented services. `test` and
 `verify` run the same full comparison. A new build replaces the last local
 build record for that service. `--upstream-tag` accepts one test tag for
-one service and still requires a matching entrypoint checksum.
+one upstream service and still requires a matching entrypoint checksum.
+Debian references use a fixed package recipe.
 Other stable binCFI versions must provide compatible wheel assets.
 
 ## Coverage

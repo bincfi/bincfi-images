@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -127,10 +128,30 @@ def push(image, ref):
     run("docker", "push", ref)
 
 
+def public_pull(config, ref):
+    # GHCR creates private packages on the first push. Give the owner time
+    # to change visibility, keeping the alias checks in this approved job.
+    for attempt in range(41):
+        pull = subprocess.run(
+            ["docker", "--config", config, "pull", ref], capture_output=True, text=True
+        )
+        if pull.returncode == 0:
+            return pull.stdout
+        if attempt == 40 or "unauthorized" not in pull.stderr.lower():
+            raise RuntimeError(pull.stderr)
+        if not attempt:
+            name = ref.split("/")[-1].split(":")[0]
+            print(
+                f"::warning::Anonymous pull unauthorized. Review visibility at https://github.com/orgs/bincfi/packages/container/{name}/settings",
+                flush=True,
+            )
+        time.sleep(15)
+
+
 def anonymous(ref, image):
     repo = ref.rsplit(":", 1)[0]
     with tempfile.TemporaryDirectory() as config:
-        result = out("docker", "--config", config, "pull", ref)
+        result = public_pull(config, ref)
         require(inspect(ref)["Id"] == image, "unexpected public tag")
         digest = re.search(r"Digest: (sha256:[a-f0-9]{64})", result)
         require(digest, "registry did not return a digest")
