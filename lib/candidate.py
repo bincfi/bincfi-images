@@ -4,8 +4,10 @@
 import hashlib
 import json
 import os
+import subprocess
 import sys
 from pathlib import Path
+from urllib.request import urlopen
 
 from lib.build import catalog, inspect, run, selected
 
@@ -46,6 +48,46 @@ def eligible(record):
     )
 
 
+def check_sources(name):
+    item = catalog()["images"][name]
+    tag = item["sources"].rsplit("/", 1)[-1]
+    url = "https://api.github.com/repos/bincfi/bincfi-images/releases/tags/" + tag
+    with urlopen(url, timeout=30) as response:
+        release = json.load(response)
+    if (
+        release["draft"]
+        or release["html_url"] != item["sources"]
+        or not any(
+            asset["name"] == name + "-sources.tar"
+            and asset["state"] == "uploaded"
+            and asset["digest"] == "sha256:" + item["source_sha256"]
+            for asset in release["assets"]
+        )
+    ):
+        raise ValueError("missing or changed corresponding source archive")
+
+
+def check_notice_files(record):
+    root = Path("images", record["name"], "distribution")
+    args = ["docker", "run", "--rm", "--network", "none", "--entrypoint"]
+    packages = subprocess.check_output(
+        [
+            *args,
+            "dpkg-query",
+            record["image"],
+            "-W",
+            "-f=${Package} ${Version} ${source:Package} ${source:Version}\n",
+        ]
+    )
+    if packages != (root / "packages").read_bytes():
+        raise ValueError("package inventory differs from reviewed source")
+    expected = "".join(
+        f"{sha(path)}  /usr/share/doc/bincfi-images/{path.name}\n"
+        for path in (root / "notices").iterdir()
+    )
+    run(*args, "sha256sum", "-i", record["image"], "-c", "-", input=expected, text=True)
+
+
 def collect(name):
     folder = Path("build", name)
     report = folder / "report.json"
@@ -68,6 +110,8 @@ def collect(name):
         raise ValueError("empty inventory")
     files = [report, sbom]
     if eligible(record):
+        check_sources(name)
+        check_notice_files(record)
         files.append(archive)
     (folder / "checksums.json").write_text(
         json.dumps({f.name: sha(f) for f in files}, indent=2) + "\n"

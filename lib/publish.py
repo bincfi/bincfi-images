@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 from lib.build import catalog, inspect, out, run
-from lib.candidate import eligible, sha
+from lib.candidate import check_sources, eligible, sha
 
 REPO = "bincfi/bincfi-images"
 
@@ -166,6 +166,7 @@ def main():
     number = os.environ["BUILD_RUN"]
     revision = out("git", "rev-parse", "HEAD")
     attempt = gate(name, number, revision)
+    check_sources(name)
     if sys.argv[1] == "gate":
         with open(os.environ["GITHUB_OUTPUT"], "a") as stream:
             print("attempt=" + attempt, file=stream)

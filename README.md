@@ -3,7 +3,7 @@
 Build one hardened Linux amd64 image per service, independently of
 [binCFI](https://github.com/bincfi/binCFI) releases and
 [bincfi-eval](https://github.com/bincfi/bincfi-eval). This project consumes
-published PyPI wheels. **No GHCR images are approved for distribution.**
+published PyPI wheels. Only the pinned NGINX image is eligible for reviewed publication.
 Use disposable data for evaluation. Read the [security boundary](SECURITY.md).
 
 ## Try a service locally
@@ -45,7 +45,7 @@ Other stable binCFI versions must provide compatible wheel assets.
 
 | Service | Pinned upstream version | Mode | Status |
 | --- | --- | --- | --- |
-| [NGINX](images/nginx/README.md) | 1.30.9 | prewarm + deny | experimental |
+| [NGINX](images/nginx/README.md) | 1.30.9 | prewarm + deny | verified |
 | [Redis](images/redis/README.md) | 7.4.12 | prewarm + deny | experimental |
 | [Valkey](images/valkey/README.md) | 9.1.5 | prewarm + deny | experimental |
 | [Memcached](images/memcached/README.md) | 1.6.47 | prewarm + deny | experimental |
@@ -61,10 +61,10 @@ Review the [compatibility contract](docs/compatibility.md),
 
 ## Manual builds and distribution
 
-After the workflows reach main, choose **Actions → Build and compare →
+Choose **Actions → Build and compare →
 Run workflow**. Select `nginx,redis` or `all`. Each service gets its own
 job, test report and SPDX inventory. Leave the version blank for the reviewed
 PyPI pin. A pull request, push or binCFI release never starts an image build.
-The separate [publication procedure](RELEASING.md) is disabled for every
-catalog entry. No GHCR pull commands are advertised until a release passes
+The separate [publication procedure](RELEASING.md) requires a reviewed source archive and environment approval.
+See the [NGINX source release](https://github.com/bincfi/bincfi-images/releases/tag/nginx-1.30.9-sources-bincfi0.5.0-r1). No GHCR pull commands are advertised until a release passes
 anonymous digest verification.

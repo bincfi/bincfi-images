@@ -10,3 +10,36 @@ class Sources(unittest.TestCase):
         files = inputs()
         self.assertEqual(sum(p.suffix == ".dsc" for p in files), 115)
         self.assertEqual(len(files), 382)
+
+    def test_release_integrity(self):
+        import io
+        import json
+        from unittest.mock import patch
+
+        from lib.build import catalog
+        from lib.candidate import check_sources
+
+        cfg = catalog()["images"]["nginx"]
+        asset = {
+            "name": "nginx-sources.tar",
+            "digest": "sha256:" + cfg["source_sha256"],
+            "state": "uploaded",
+        }
+        release = {"html_url": cfg["sources"], "draft": False, "assets": [asset]}
+
+        def response():
+            return io.BytesIO(json.dumps(release).encode())
+
+        with patch("lib.candidate.urlopen", return_value=response()):
+            check_sources("nginx")
+        for field, value in [
+            ("digest", "sha256:other"),
+            ("state", "starter"),
+            ("name", "wrong.tar"),
+        ]:
+            release["assets"] = [{**asset, field: value}]
+            with (
+                patch("lib.candidate.urlopen", return_value=response()),
+                self.assertRaises(ValueError),
+            ):
+                check_sources("nginx")

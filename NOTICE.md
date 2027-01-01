@@ -6,10 +6,12 @@ BSD 2-Clause notice. The build consumes the binCFI PyPI wheel and upstream
 container images under their respective licenses. The repository license
 does not relicense any service, distribution package or generated image.
 
-The upstream projects for the experimental recipes are
+The upstream projects for the recipes are
 [NGINX](https://github.com/nginx/docker-nginx),
 [Redis](https://github.com/redis/redis),
 [Valkey](https://github.com/valkey-io/valkey) and
 [Memcached](https://github.com/docker-library/memcached).
 These links identify projects. Each image still needs a reviewed notice and
 source distribution location before enabling publication.
+
+[NGINX modifications and notices](images/nginx/distribution/notices/README.md)

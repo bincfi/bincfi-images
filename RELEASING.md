@@ -18,7 +18,8 @@ SPDX inventory and review runtime modules. To reproduce the inventory after
 local verification, install Syft 1.58.0 and run `python3 -m lib.candidate nginx`.
 This writes an image archive under the ignored build directory.
 
-A normal build uploads only reports, SPDX inventories and checksums.
+For services without distribution approval, the build uploads only reports, SPDX inventories and checksums.
+The pinned NGINX build also uploads the tested archive.
 Override builds and builds with a different wheel cannot be promoted.
 
 ## Enable a service after review
@@ -29,9 +30,12 @@ Override builds and builds with a different wheel cannot be promoted.
    and dependencies. Provide notices and corresponding source at a durable
    HTTPS URL. A software inventory alone does not satisfy this step.
 2. In a reviewed change set the service status to `verified`, set `sources`
-   to that URL and explicitly enable `publish = true`. This authorizes
+   to the public release URL in this repository, set `source_sha256` to the
+   digest of its SERVICE-sources.tar asset and explicitly enable `publish = true`. This authorizes
    **public distribution of the tested archive through Actions artifacts**
    for that service on pinned builds. Keep it false until review is complete.
+   Verify the recorded package inventory and shipped notices against the
+   pinned image. See [the NGINX guide](images/nginx/README.md).
 3. Configure the GitHub environment `ghcr` with required reviewers and allow
    deployments only from main. Review repository package permissions.
 4. Run a fresh pinned build on main. Keep the successful run ID and check the

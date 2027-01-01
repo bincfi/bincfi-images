@@ -42,7 +42,10 @@ def catalog():
             raise ValueError(name)
         if item["publish"] and (
             item["status"] not in ("verified", "published")
-            or not item.get("sources", "").startswith("https://")
+            or not item.get("sources", "").startswith(
+                "https://github.com/bincfi/bincfi-images/releases/tag/"
+            )
+            or not re.fullmatch("[a-f0-9]{64}", item.get("source_sha256", ""))
         ):
             raise ValueError(f"{name} requires verified status and license sources")
         if item["status"] not in ("planned", "blocked"):
