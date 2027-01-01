@@ -163,3 +163,27 @@ class Distribution(unittest.TestCase):
                 "3",
             )
         push.assert_not_called()
+
+    def test_reviewed_images(self):
+        items = catalog()["images"]
+        self.assertEqual(
+            {k for k, v in items.items() if v["publish"]},
+            {"nginx", "valkey", "memcached"},
+        )
+        for service in selected("all"):
+            item = items[service]
+            record = {
+                "name": service,
+                "application": item["version"],
+                "wheel": catalog()["defaults"]["wheel_sha256"],
+                "upstream": item["upstream"].split(":")[0] + "@" + item["digest"],
+                "bincfi": catalog()["defaults"]["bincfi_version"],
+                "override": None,
+            }
+            self.assertEqual(eligible(record), item["publish"])
+            self.assertFalse(eligible({**record, "override": "test-tag"}))
+            if item["publish"]:
+                notices = Path(
+                    "images", service, "distribution", "notices", "README.md"
+                )
+                self.assertIn(item["sources"], notices.read_text())

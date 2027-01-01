@@ -5,3 +5,13 @@ Keep the upstream non-root user and port 11211. Tests cover default settings,
 the argument override `-m 32 -t 2`, concurrent text-protocol writes, replace,
 increment, reads, delete and expiration. Restart begins with an empty cache.
 SASL and binary-protocol configurations are outside the tested scope.
+
+The final image includes [license notices](distribution/notices/README.md)
+in /usr/share/doc/bincfi-images. See the [rebuild guide](distribution/README.md)
+and [package sources](distribution/sources.tsv). To assemble the release
+bundle from the reviewed recipe commit, run
+
+```sh
+mkdir -p build
+python3 -m lib.sources memcached build/source-cache build/memcached-sources.tar
+```

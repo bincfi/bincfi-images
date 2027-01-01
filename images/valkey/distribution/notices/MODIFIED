@@ -1,0 +1,3 @@
+2027-01-01  binCFI project
+Adapted valkey startup and instrumented the loader, server and shared libraries.
+See README.md for build details.

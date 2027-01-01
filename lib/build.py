@@ -134,8 +134,8 @@ def build(name, version, override=None):
             Path("lib/prepare.py"),
         ]:
             shutil.copy(path, tmp)
-        if name == "nginx":
-            notices = Path("images/nginx/distribution/notices")
+        notices = Path("images", name, "distribution", "notices")
+        if notices.is_dir():
             shutil.copytree(notices, Path(tmp, "notices"))
         with Path(tmp, "prewarm.txt").open("a") as paths:
             paths.write("\n" + "\n".join(modules) + "\n")

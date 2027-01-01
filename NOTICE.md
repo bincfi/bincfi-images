@@ -15,3 +15,7 @@ These links identify projects. Each image still needs a reviewed notice and
 source distribution location before enabling publication.
 
 [NGINX modifications and notices](images/nginx/distribution/notices/README.md)
+
+[Valkey modifications and notices](images/valkey/distribution/notices/README.md)
+
+[Memcached modifications and notices](images/memcached/distribution/notices/README.md)
