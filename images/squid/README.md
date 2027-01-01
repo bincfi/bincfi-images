@@ -1,5 +1,13 @@
 # Squid 6.13
 
+```sh
+docker pull ghcr.io/bincfi/squid
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/squid`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
 Debian reference image. Uses the package and startup files in [base](base/Dockerfile).
 The Linux amd64 build uses prewarm + deny. It protects `/usr/sbin/squid`
 through `/usr/local/bin/bci-entry`. Keep the supplied startup path. Initialization

@@ -1,7 +1,15 @@
 # Redis 7.2.17
 
+```sh
+docker pull ghcr.io/bincfi/redis
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/redis`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
 The release profile uses the official Redis 7.2 Bookworm image pinned by
-digest. Use [the Compose example](compose.yaml) with
+digest. For a local build, set
 `IMAGE=bci-local/redis:7.2.17-bincfi0.5.0`. Keep the upstream entrypoint,
 port 6379 and /data mount. The example uses a separate redis72-data volume.
 Do not point Redis 7.2 at a volume written by 7.4. This profile targets

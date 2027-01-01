@@ -1,5 +1,13 @@
 # MySQL 8.4.13.1
 
+```sh
+docker pull ghcr.io/bincfi/mysql
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/mysql`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
 Based on the official `mysql:8.4` image.
 The Linux amd64 build uses prewarm + deny. It protects `/usr/sbin/mysqld`
 through `/usr/local/bin/docker-entrypoint.sh`. Keep the supplied startup path. Initialization

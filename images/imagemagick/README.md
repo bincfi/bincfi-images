@@ -1,5 +1,13 @@
 # ImageMagick 7.1.1.43
 
+```sh
+docker pull ghcr.io/bincfi/imagemagick
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/imagemagick`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
 Debian reference image. Uses the package and startup files in [base](base/Dockerfile).
 The Linux amd64 build uses prewarm + deny. It protects `/usr/bin/magick`
 through `/usr/local/bin/bci-entry`. Keep the supplied startup path. Initialization

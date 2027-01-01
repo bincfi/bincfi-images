@@ -1,6 +1,14 @@
 # Valkey 9.1.5
 
-Use [the Compose example](compose.yaml) with IMAGE=bci-local/valkey:0.5.0.
+```sh
+docker pull ghcr.io/bincfi/valkey
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/valkey`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
+For a local build, set IMAGE=bci-local/valkey:0.5.0.
 Keep the official entrypoint, port 6379 and named volume at /data. Tests
 cover startup under the service UID, SET, GET, increments, transactions,
 Lua, SAVE, snapshot ownership and restart with persisted data. The custom

@@ -1,5 +1,13 @@
 # HAProxy 3.2.31
 
+```sh
+docker pull ghcr.io/bincfi/haproxy
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/haproxy`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
 Based on the official `haproxy:3.2-trixie` image.
 The Linux amd64 build uses prewarm + deny. It protects `/usr/local/sbin/haproxy`
 through `/usr/local/bin/docker-entrypoint.sh`. Keep the supplied startup path. Initialization

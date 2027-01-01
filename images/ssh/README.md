@@ -1,5 +1,13 @@
 # OpenSSH 10.0p1
 
+```sh
+docker pull ghcr.io/bincfi/ssh
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/ssh`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
 Debian reference image. Uses the package and startup files in [base](base/Dockerfile).
 The Linux amd64 build uses prewarm + deny. It protects `/usr/sbin/sshd`
 through `/usr/local/bin/bci-entry`. Keep the supplied startup path. Initialization

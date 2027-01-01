@@ -1,5 +1,13 @@
 # Unbound 1.26.3
 
+```sh
+docker pull ghcr.io/bincfi/unbound
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/unbound`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
 Debian reference image. Uses the package and startup files in [base](base/Dockerfile).
 The Linux amd64 build uses prewarm + deny. It protects `/usr/sbin/unbound`
 through `/usr/local/bin/bci-entry`. Keep the supplied startup path. Initialization
