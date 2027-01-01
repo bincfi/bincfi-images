@@ -58,3 +58,13 @@ Review the [compatibility contract](docs/compatibility.md),
 [build and test design](docs/architecture.md),
 [troubleshooting guide](docs/troubleshooting.md) and
 [guide to adding images](docs/adding-an-image.md).
+
+## Manual builds and distribution
+
+After the workflows reach main, choose **Actions → Build and compare →
+Run workflow**. Select `nginx,redis` or `all`. Each service gets its own
+job, test report and SPDX inventory. Leave the version blank for the reviewed
+PyPI pin. A pull request, push or binCFI release never starts an image build.
+The separate [publication procedure](RELEASING.md) is disabled for every
+catalog entry. No GHCR pull commands are advertised until a release passes
+anonymous digest verification.

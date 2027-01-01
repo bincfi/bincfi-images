@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: BSD-2-Clause
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -151,6 +152,8 @@ def build(name, version, override=None):
             "dev.bincfi.version=" + version,
             "--label",
             "dev.bincfi.wheel=" + wheel,
+            "--label",
+            "dev.bincfi.build=" + os.environ.get("GITHUB_RUN_ID", "0"),
             "--label",
             "org.opencontainers.image.base.digest=" + digest,
             "-t",
