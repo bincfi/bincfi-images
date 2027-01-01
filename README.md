@@ -67,19 +67,19 @@ Other stable binCFI versions must provide compatible wheel assets.
 | [Redis](images/redis/README.md) | 7.2.17 | prewarm + deny | verified |
 | [Valkey](images/valkey/README.md) | 9.1.5 | prewarm + deny | verified |
 | [Memcached](images/memcached/README.md) | 1.6.47 | prewarm + deny | verified |
-| [HAProxy](images/haproxy/README.md) | 3.2.31 | prewarm + deny | experimental |
-| [Apache](images/apache/README.md) | 2.4.72 | prewarm + deny | experimental |
-| [PostgreSQL](images/postgresql/README.md) | 17.12 | prewarm + deny | experimental |
-| [MySQL](images/mysql/README.md) | 8.4.13.1 | prewarm + deny | experimental |
-| [MariaDB](images/mariadb/README.md) | 11.4.14 | prewarm + deny | experimental |
-| [WordPress](images/wordpress/README.md) | 7.2 | prewarm + deny | experimental |
-| [Node.js](images/node/README.md) | 22.24.0 | prewarm + deny | experimental |
-| [BIND 9](images/bind9/README.md) | 9.20.30 | prewarm + deny | experimental |
-| [Unbound](images/unbound/README.md) | 1.26.3 | prewarm + deny | experimental |
-| [Squid](images/squid/README.md) | 6.13 | prewarm + deny | experimental |
-| [ImageMagick](images/imagemagick/README.md) | 7.1.1.43 | prewarm + deny | experimental |
-| [FastAPI example](images/pyapp/README.md) | 0.115.11 | prewarm + deny | experimental |
-| [OpenSSH](images/ssh/README.md) | 10.0p1 | prewarm + deny | experimental |
+| [HAProxy](images/haproxy/README.md) | 3.2.31 | prewarm + deny | verified |
+| [Apache](images/apache/README.md) | 2.4.72 | prewarm + deny | verified |
+| [PostgreSQL](images/postgresql/README.md) | 17.12 | prewarm + deny | verified |
+| [MySQL](images/mysql/README.md) | 8.4.13.1 | prewarm + deny | verified |
+| [MariaDB](images/mariadb/README.md) | 11.4.14 | prewarm + deny | verified |
+| [WordPress](images/wordpress/README.md) | 7.2 | prewarm + deny | verified |
+| [Node.js](images/node/README.md) | 22.24.0 | prewarm + deny | verified |
+| [BIND 9](images/bind9/README.md) | 9.20.30 | prewarm + deny | verified |
+| [Unbound](images/unbound/README.md) | 1.26.3 | prewarm + deny | verified |
+| [Squid](images/squid/README.md) | 6.13 | prewarm + deny | verified |
+| [ImageMagick](images/imagemagick/README.md) | 7.1.1.43 | prewarm + deny | verified |
+| [FastAPI example](images/pyapp/README.md) | 0.115.11 | prewarm + deny | verified |
+| [OpenSSH](images/ssh/README.md) | 10.0p1 | prewarm + deny | verified |
 
 The first eleven services use upstream images. The final six use Debian
 reference builds with their own example configurations. See each service
@@ -103,3 +103,5 @@ The separate [publication procedure](RELEASING.md) requires a reviewed source ar
 See the [NGINX sources](https://github.com/bincfi/bincfi-images/releases/tag/nginx-1.30.9-sources-bincfi0.5.0-r1),
 [Redis sources](https://github.com/bincfi/bincfi-images/releases/tag/redis-7.2.17-sources-bincfi0.5.0-r1) and
 [Valkey and Memcached sources](https://github.com/bincfi/bincfi-images/releases/tag/valkey-9.1.5-memcached-1.6.47-sources-bincfi0.5.0-r1).
+
+[Source archives for the 13 additional cloud services](https://github.com/bincfi/bincfi-images/releases/tag/cloud-sources-bincfi0.5.0-r1).
