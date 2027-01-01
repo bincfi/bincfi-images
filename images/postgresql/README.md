@@ -1,5 +1,13 @@
 # PostgreSQL 17.12
 
+```sh
+docker pull ghcr.io/bincfi/postgresql
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/postgresql`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
 Based on the official `postgres:17-bookworm` image.
 The Linux amd64 build uses prewarm + deny. It protects `/usr/lib/postgresql/17/bin/postgres`
 through `/usr/local/bin/docker-entrypoint.sh`. Keep the supplied startup path. Initialization

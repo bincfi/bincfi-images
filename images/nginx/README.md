@@ -1,6 +1,14 @@
 # NGINX 1.30.9
 
-Use [the Compose example](compose.yaml) with IMAGE=bci-local/nginx:0.5.0.
+```sh
+docker pull ghcr.io/bincfi/nginx
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/nginx`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
+For a local build, set IMAGE=bci-local/nginx:0.5.0.
 Keep the official entrypoint and foreground command. Port 80 serves the
 default site. Tests cover static files, ranges, conditional requests,
 worker replacement on HUP, startup templates with environment substitution,

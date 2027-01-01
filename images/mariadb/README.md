@@ -1,5 +1,13 @@
 # MariaDB 11.4.14
 
+```sh
+docker pull ghcr.io/bincfi/mariadb
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/mariadb`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
 Based on the official `mariadb:11.4` image.
 The Linux amd64 build uses prewarm + deny. It protects `/usr/sbin/mariadbd`
 through `/usr/local/bin/docker-entrypoint.sh`. Keep the supplied startup path. Initialization

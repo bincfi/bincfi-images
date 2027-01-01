@@ -8,13 +8,15 @@ Use disposable data for evaluation. Read the [security boundary](SECURITY.md).
 
 ## Pull a hardened image
 
-Choose a service. Docker uses `:latest` when you omit the tag.
+All 17 images are public on GHCR for Linux amd64. Each uses binCFI 0.5.0 with
+prewarm + deny. No login is required. Omitting the tag selects `:latest`.
+
+[Browse the 11 upstream images](#images-based-on-official-upstream-builds) or
+[see the six Debian reference images](#debian-reference-images).
 
 ```sh
-docker pull ghcr.io/bincfi/nginx
 docker pull ghcr.io/bincfi/redis
-docker pull ghcr.io/bincfi/valkey
-docker pull ghcr.io/bincfi/memcached
+docker run --rm ghcr.io/bincfi/node node --version
 ```
 
 Each service's `:latest` follows its most recent verified publication and
@@ -59,34 +61,39 @@ one upstream service and still requires a matching entrypoint checksum.
 Debian references use a fixed package recipe.
 Other stable binCFI versions must provide compatible wheel assets.
 
-## Coverage
+## Images based on official upstream builds
 
-| Service | Pinned upstream version | Mode | Status |
+For the tested configurations, keep the upstream startup command, ports, environment and volumes. Follow the service link to check the limits before changing an existing deployment.
+
+| Service guide | Version | Pull command | Configuration |
 | --- | --- | --- | --- |
-| [NGINX](images/nginx/README.md) | 1.30.9 | prewarm + deny | verified |
-| [Redis](images/redis/README.md) | 7.2.17 | prewarm + deny | verified |
-| [Valkey](images/valkey/README.md) | 9.1.5 | prewarm + deny | verified |
-| [Memcached](images/memcached/README.md) | 1.6.47 | prewarm + deny | verified |
-| [HAProxy](images/haproxy/README.md) | 3.2.31 | prewarm + deny | verified |
-| [Apache](images/apache/README.md) | 2.4.72 | prewarm + deny | verified |
-| [PostgreSQL](images/postgresql/README.md) | 17.12 | prewarm + deny | verified |
-| [MySQL](images/mysql/README.md) | 8.4.13.1 | prewarm + deny | verified |
-| [MariaDB](images/mariadb/README.md) | 11.4.14 | prewarm + deny | verified |
-| [WordPress](images/wordpress/README.md) | 7.2 | prewarm + deny | verified |
-| [Node.js](images/node/README.md) | 22.24.0 | prewarm + deny | verified |
-| [BIND 9](images/bind9/README.md) | 9.20.30 | prewarm + deny | verified |
-| [Unbound](images/unbound/README.md) | 1.26.3 | prewarm + deny | verified |
-| [Squid](images/squid/README.md) | 6.13 | prewarm + deny | verified |
-| [ImageMagick](images/imagemagick/README.md) | 7.1.1.43 | prewarm + deny | verified |
-| [FastAPI example](images/pyapp/README.md) | 0.115.11 | prewarm + deny | verified |
-| [OpenSSH](images/ssh/README.md) | 10.0p1 | prewarm + deny | verified |
+| [NGINX](images/nginx/README.md) | 1.30.9 | `docker pull ghcr.io/bincfi/nginx` | HTTP on port 80 |
+| [Redis](images/redis/README.md) | 7.2.17 | `docker pull ghcr.io/bincfi/redis` | Redis 7.2 on port 6379 |
+| [Valkey](images/valkey/README.md) | 9.1.5 | `docker pull ghcr.io/bincfi/valkey` | TCP 6379 |
+| [Memcached](images/memcached/README.md) | 1.6.47 | `docker pull ghcr.io/bincfi/memcached` | TCP 11211 |
+| [HAProxy](images/haproxy/README.md) | 3.2.31 | `docker pull ghcr.io/bincfi/haproxy` | Mount haproxy.cfg |
+| [Apache HTTP Server](images/apache/README.md) | 2.4.72 | `docker pull ghcr.io/bincfi/apache` | Use httpd-foreground |
+| [PostgreSQL](images/postgresql/README.md) | 17.12 | `docker pull ghcr.io/bincfi/postgresql` | Set POSTGRES_PASSWORD |
+| [MySQL](images/mysql/README.md) | 8.4.13.1 | `docker pull ghcr.io/bincfi/mysql` | Set MYSQL_ROOT_PASSWORD |
+| [MariaDB](images/mariadb/README.md) | 11.4.14 | `docker pull ghcr.io/bincfi/mariadb` | Set MARIADB_ROOT_PASSWORD |
+| [WordPress](images/wordpress/README.md) | 7.2 | `docker pull ghcr.io/bincfi/wordpress` | Apache and PHP setup page |
+| [Node.js](images/node/README.md) | 22.24.0 | `docker pull ghcr.io/bincfi/node` | V8 JIT enabled for Node |
 
-The first eleven services use upstream images. The final six use Debian
-reference builds with their own example configurations. See each service
-guide for its startup command, supported workload and limitations.
-Verified means the pinned service passed the documented tests. Public
-availability requires a completed release and an anonymous pull.
-Redis 7.4.12 remains available for local evaluation with archive uploads disabled.
+## Debian reference images
+
+These six images use example configurations from this project. Review the configuration and supply your own data before use.
+
+| Service guide | Version | Pull command | Configuration |
+| --- | --- | --- | --- |
+| [BIND 9](images/bind9/README.md) | 9.20.30 | `docker pull ghcr.io/bincfi/bind9` | Authoritative example.test zone |
+| [Unbound](images/unbound/README.md) | 1.26.3 | `docker pull ghcr.io/bincfi/unbound` | Local DNS zone |
+| [Squid](images/squid/README.md) | 6.13 | `docker pull ghcr.io/bincfi/squid` | Local clients only |
+| [ImageMagick](images/imagemagick/README.md) | 7.1.1.43 | `docker pull ghcr.io/bincfi/imagemagick` | Pass CLI arguments directly |
+| [OpenSSH](images/ssh/README.md) | 10.0p1 | `docker pull ghcr.io/bincfi/ssh` | Listener only, no accounts provisioned |
+| [FastAPI example](images/pyapp/README.md) | 0.115.11 | `docker pull ghcr.io/bincfi/pyapp` | Uvicorn on port 8000 |
+
+Redis 7.4.12 remains available for local evaluation only. Node enables
+V8 for its executable. Dynamically generated code is outside binCFI's checks.
 
 Review the [compatibility contract](docs/compatibility.md),
 [build and test design](docs/architecture.md),

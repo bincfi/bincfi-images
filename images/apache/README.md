@@ -1,5 +1,13 @@
 # Apache HTTP Server 2.4.72
 
+```sh
+docker pull ghcr.io/bincfi/apache
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/apache`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
 Based on the official `httpd:2.4-trixie` image.
 The Linux amd64 build uses prewarm + deny. It protects `/usr/local/apache2/bin/httpd`
 through `/usr/local/bin/httpd-foreground`. Keep the supplied startup path. Initialization

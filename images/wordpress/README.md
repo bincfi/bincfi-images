@@ -1,5 +1,13 @@
 # WordPress 7.2
 
+```sh
+docker pull ghcr.io/bincfi/wordpress
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/wordpress`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
 Based on the official `wordpress:php8.4-apache` image.
 The Linux amd64 build uses prewarm + deny. It protects `/usr/sbin/apache2`
 through `/usr/local/bin/apache2-foreground`. Keep the supplied startup path. Initialization

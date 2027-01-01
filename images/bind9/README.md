@@ -1,5 +1,13 @@
 # BIND 9 9.20.30
 
+```sh
+docker pull ghcr.io/bincfi/bind9
+```
+
+For the [Compose example](compose.yaml), set `IMAGE=ghcr.io/bincfi/bind9`
+to use the published Linux amd64 build. See the [catalog](../../README.md)
+for version and digest pinning.
+
 Debian reference image. Uses the package and startup files in [base](base/Dockerfile).
 The Linux amd64 build uses prewarm + deny. It protects `/usr/sbin/named`
 through `/usr/local/bin/bci-entry`. Keep the supplied startup path. Initialization
