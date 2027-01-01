@@ -1,13 +1,16 @@
 # SPDX-License-Identifier: BSD-2-Clause
 import unittest
+from pathlib import Path
 
-from lib.nginx_sources import ROOT, inputs
+from lib.sources import inputs
+
+ROOT = Path("images/nginx/distribution")
 
 
 class Sources(unittest.TestCase):
     def test_coverage(self):
         self.assertEqual(len((ROOT / "packages").read_text().splitlines()), 151)
-        files = inputs()
+        files = inputs("nginx")
         self.assertEqual(sum(p.suffix == ".dsc" for p in files), 115)
         self.assertEqual(len(files), 382)
 
@@ -55,3 +58,25 @@ class Sources(unittest.TestCase):
                 self.assertRaises(ValueError),
             ):
                 check_sources("nginx")
+
+    def test_service_sources(self):
+        from lib.build import catalog
+
+        for name, binaries, sources in [("memcached", 82, 57), ("valkey", 79, 56)]:
+            with self.subTest(name=name):
+                root = Path("images", name, "distribution")
+                files = inputs(name)
+                self.assertIn(Path(name + ".tar.gz"), files)
+                self.assertIn(Path("docker-" + name + ".tar.gz"), files)
+                self.assertEqual(
+                    len((root / "packages").read_text().splitlines()), binaries
+                )
+                self.assertEqual(sum(p.suffix == ".dsc" for p in files), sources)
+                self.assertIn(
+                    catalog()["images"][name]["digest"],
+                    (root / "notices/README.md").read_text(),
+                )
+                self.assertIn("COPY notices/", (root.parent / "Dockerfile").read_text())
+                self.assertIn(
+                    "Copyright", (root / "notices/APPLICATION.txt").read_text()
+                )
