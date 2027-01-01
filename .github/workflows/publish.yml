@@ -1,0 +1,63 @@
+name: Publish reviewed image
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: One approved service
+        type: string
+        required: true
+      run_id:
+        description: Successful Build and compare run ID on current main
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+env:
+  SERVICE: ${{ inputs.service }}
+  BUILD_RUN: ${{ inputs.run_id }}
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/main' && github.repository == 'bincfi/bincfi-images'
+    runs-on: ubuntu-24.04
+    outputs:
+      attempt: ${{ steps.gate.outputs.attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m lib.publish gate
+  publish:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ghcr
+    concurrency: publish-${{ inputs.service }}
+    permissions:
+      actions: read
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: evidence-${{ inputs.service }}-${{ needs.preflight.outputs.attempt }}
+          path: candidate
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: candidate-${{ inputs.service }}-${{ needs.preflight.outputs.attempt }}
+          path: candidate
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Recheck provenance and publish the tested bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ATTEMPT: ${{ needs.preflight.outputs.attempt }}
+        run: python3 -m lib.publish promote

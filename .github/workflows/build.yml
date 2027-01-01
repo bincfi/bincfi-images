@@ -1,0 +1,86 @@
+name: Build and compare
+on:
+  workflow_dispatch:
+    inputs:
+      services:
+        description: Comma-separated services or all implemented services
+        required: true
+        default: all
+        type: string
+      bincfi:
+        description: Stable PyPI version (blank uses reviewed pin)
+        type: string
+      upstream_tag:
+        description: Optional test tag for one service only
+        type: string
+permissions:
+  contents: read
+jobs:
+  select:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      services: ${{ steps.selection.outputs.services }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: selection
+        env:
+          SERVICES: ${{ inputs.services }}
+          TAG: ${{ inputs.upstream_tag }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          from lib.candidate import selection
+          print("services="+json.dumps(selection(os.environ["SERVICES"],os.environ["TAG"])))
+          PY
+  build:
+    needs: select
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        service: ${{ fromJSON(needs.select.outputs.services) }}
+    env:
+      SERVICE: ${{ matrix.service }}
+      VERSION: ${{ inputs.bincfi }}
+      TAG: ${{ inputs.upstream_tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prewarm and verify
+        run: |
+          args=()
+          if [[ -n "$VERSION" ]]; then args+=(--bincfi "$VERSION"); fi
+          if [[ -n "$TAG" ]]; then args+=(--upstream-tag "$TAG"); fi
+          ./bci build "$SERVICE" "${args[@]}"
+          ./bci verify "$SERVICE"
+      - name: Install pinned Syft
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --retry 3 -o syft.tgz https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz
+          echo '8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8  syft.tgz' | sha256sum -c -
+          tar xzf syft.tgz syft
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - id: collect
+        run: python3 -m lib.candidate "$SERVICE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: evidence-${{ matrix.service }}-${{ github.run_attempt }}
+          path: |
+            build/${{ matrix.service }}/report.json
+            build/${{ matrix.service }}/image.spdx.json
+            build/${{ matrix.service }}/checksums.json
+          retention-days: 14
+          if-no-files-found: error
+      - if: steps.collect.outputs.publishable == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: candidate-${{ matrix.service }}-${{ github.run_attempt }}
+          path: build/${{ matrix.service }}/image.tar
+          retention-days: 14
+          if-no-files-found: error
