@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 from lib.build import catalog, inspect, out, run
@@ -49,6 +50,11 @@ def gate(name, number, revision):
         {f"{kind}-{name}-{attempt}" for kind in ("evidence", "candidate")} <= available,
         "missing or expired candidate, rerun the whole build",
     )
+    require_reviewers()
+    return attempt
+
+
+def require_reviewers():
     rules = api("environments/ghcr")["protection_rules"]
     require(
         any(
@@ -57,7 +63,6 @@ def gate(name, number, revision):
         ),
         "configure ghcr required reviewers first",
     )
-    return attempt
 
 
 def validate(folder, name, revision):
@@ -87,7 +92,10 @@ def load(folder, record):
         and (info["Os"], info["Architecture"]) == ("linux", "amd64"),
         "unexpected image",
     )
-    labels = info["Config"]["Labels"]
+    check_labels(info["Config"]["Labels"], record)
+
+
+def check_labels(labels, record):
     for key, value in {
         "dev.bincfi.version": record["bincfi"],
         "dev.bincfi.wheel": record["wheel"],
@@ -132,9 +140,39 @@ def anonymous(ref, image):
         return pinned
 
 
-def promote(repo, record, number):
+def retest(name, pinned):
     from lib.verify import exercise
 
+    for custom in (False, True):
+        exercise(name, pinned, True, custom)
+
+
+def set_alias(alias, image, pinned, number, *, missing_only=False):
+    previous = existing(alias)
+    if previous and previous != image:
+        require(not missing_only, "refusing to replace " + alias)
+        labels = inspect(previous)["Config"]["Labels"]
+        require(
+            labels["org.opencontainers.image.source"] == "https://github.com/" + REPO
+            and int(labels["dev.bincfi.build"]) < int(number),
+            "refusing to move alias backwards",
+        )
+    if previous != image:
+        # Copy the single-platform manifest without wrapping it in a new index.
+        run(
+            "docker",
+            "buildx",
+            "imagetools",
+            "create",
+            "--prefer-index=false",
+            "--tag",
+            alias,
+            pinned,
+        )
+    require(anonymous(alias, image) == pinned, "alias digest mismatch")
+
+
+def promote(repo, record, number):
     version = record["application"]
     tag = f"{version}-bincfi{record['bincfi']}-r{number}"
     ref = repo + ":" + tag
@@ -144,21 +182,38 @@ def promote(repo, record, number):
     if not old:
         push(image, ref)
     pinned = anonymous(ref, image)
-    for custom in (False, True):
-        exercise(record["name"], pinned, True, custom)
+    retest(record["name"], pinned)
     alias = repo + ":" + version
-    previous = existing(alias)
-    if previous and previous != image:
-        labels = inspect(previous)["Config"]["Labels"]
-        require(
-            labels["org.opencontainers.image.source"] == "https://github.com/" + REPO
-            and int(labels["dev.bincfi.build"]) < int(number),
-            "refusing to move alias backwards",
+    latest = repo + ":latest"
+    set_alias(alias, image, pinned, number)
+    set_alias(latest, image, pinned, number)
+    return {"immutable": ref, "digest": pinned, "alias": alias, "latest": latest}
+
+
+@contextmanager
+def registry_login():
+    with tempfile.TemporaryDirectory() as auth:
+        previous = os.environ.get("DOCKER_CONFIG")
+        run(
+            "docker",
+            "--config",
+            auth,
+            "login",
+            "ghcr.io",
+            "-u",
+            os.environ["GITHUB_ACTOR"],
+            "--password-stdin",
+            input=os.environ["GH_TOKEN"],
+            text=True,
         )
-    if previous != image:
-        push(image, alias)
-    require(anonymous(alias, image) == pinned, "alias digest mismatch")
-    return {"immutable": ref, "digest": pinned, "alias": alias}
+        os.environ["DOCKER_CONFIG"] = auth
+        try:
+            yield
+        finally:
+            if previous is None:
+                del os.environ["DOCKER_CONFIG"]
+            else:
+                os.environ["DOCKER_CONFIG"] = previous
 
 
 def main():
@@ -182,18 +237,7 @@ def main():
         inspect(record["image"])["Config"]["Labels"]["dev.bincfi.build"] == number,
         "wrong build",
     )
-    with tempfile.TemporaryDirectory() as auth:
-        os.environ["DOCKER_CONFIG"] = auth
-        run(
-            "docker",
-            "login",
-            "ghcr.io",
-            "-u",
-            os.environ["GITHUB_ACTOR"],
-            "--password-stdin",
-            input=os.environ["GH_TOKEN"],
-            text=True,
-        )
+    with registry_login():
         release = promote("ghcr.io/bincfi/" + name, record, number)
     release.update(
         build=f"https://github.com/{REPO}/actions/runs/{number}",

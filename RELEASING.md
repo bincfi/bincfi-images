@@ -52,10 +52,18 @@ identity. It loads the saved archive without rebuilding.
 The workflow targets `ghcr.io/bincfi/SERVICE:APP-bincfiVERSION-rRUN_ID`.
 It refuses to replace this tag with another image. It pulls the tag and
 digest without credentials and reruns both protected profiles. Only then
-does it move the `APP` alias for that exact application version. It verifies
-the alias digest and creates a GitHub release named `SERVICE-rRUN_ID`
-with release.json, evidence, checksums and the inventory. Use the digest
-from release.json in production-like tests. No global latest tag is used.
+does it move the `APP` alias for that exact application version. Once that
+alias passes anonymous digest verification, the same job automatically
+updates `ghcr.io/bincfi/SERVICE:latest` and checks its public digest.
+Neither alias can move to an older build run. The job then creates a
+GitHub release named `SERVICE-rRUN_ID` with `release.json`, evidence,
+checksums and the inventory. Use the digest from `release.json` to pin a deployment.
+
+For releases published before this integration, **Restore missing latest tags**
+can initialize the aliases once on main with the same environment approval.
+It checks the current catalog, source archive, release metadata and public
+tags, then repeats both protected profiles per service. It never replaces an
+existing tag. Future publications need no separate step.
 
 ## Failure and rollback
 

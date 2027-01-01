@@ -1,0 +1,28 @@
+name: Restore missing latest tags
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  restore:
+    if: github.ref == 'refs/heads/main' && github.repository == 'bincfi/bincfi-images'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [nginx, redis, valkey, memcached]
+    environment: ghcr
+    concurrency: publish-${{ matrix.service }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the published release and restore its missing latest tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SERVICE: ${{ matrix.service }}
+        run: python3 -m lib.restore_latest

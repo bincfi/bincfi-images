@@ -3,16 +3,17 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from lib.build import catalog, selected
 from lib.candidate import eligible, selection, sha
-from lib.publish import REPO, gate, promote, trusted, validate
+from lib.publish import REPO, gate, promote, set_alias, trusted, validate
+from lib.restore_latest import verify_release
 
 
 class Distribution(unittest.TestCase):
     def test_manual_workflows(self):
-        for workflow in ("build", "publish"):
+        for workflow in ("build", "publish", "restore-latest"):
             text = Path(".github/workflows", workflow + ".yml").read_text()
             self.assertEqual(
                 text.split("\non:\n")[1].split("\npermissions:")[0].splitlines()[0],
@@ -149,12 +150,12 @@ class Distribution(unittest.TestCase):
             )
         push.assert_not_called()
 
-    @patch("lib.publish.push")
+    @patch("lib.publish.set_alias")
     @patch("lib.publish.existing", return_value="tested")
     @patch("lib.publish.anonymous", return_value="registry/nginx@sha256:abc")
     @patch("lib.verify.exercise", side_effect=ValueError("failed smoke test"))
     def test_failed_retest_leaves_alias_alone(
-        self, exercise, anonymous, existing, push
+        self, exercise, anonymous, existing, set_alias
     ):
         with self.assertRaisesRegex(ValueError, "smoke"):
             promote(
@@ -162,7 +163,130 @@ class Distribution(unittest.TestCase):
                 {"name": "nginx", "application": "1", "bincfi": "2", "image": "tested"},
                 "3",
             )
-        push.assert_not_called()
+        set_alias.assert_not_called()
+
+    @patch("lib.publish.run")
+    @patch("lib.publish.existing", side_effect=["tested", None, None])
+    @patch("lib.publish.anonymous", return_value="registry/nginx@sha256:abc")
+    @patch("lib.verify.exercise")
+    def test_publish_includes_latest(self, exercise, anonymous, existing, run):
+        repo = "registry/nginx"
+        record = {"name": "nginx", "application": "1", "bincfi": "2", "image": "tested"}
+        result = promote(repo, record, "3")
+        pinned = result["digest"]
+        self.assertEqual(result["latest"], repo + ":latest")
+        self.assertEqual(
+            exercise.call_args_list,
+            [call("nginx", pinned, True, c) for c in (False, True)],
+        )
+        self.assertEqual(
+            run.call_args_list,
+            [
+                call(
+                    "docker",
+                    "buildx",
+                    "imagetools",
+                    "create",
+                    "--prefer-index=false",
+                    "--tag",
+                    repo + tag,
+                    pinned,
+                )
+                for tag in (":1", ":latest")
+            ],
+        )
+        self.assertEqual(
+            anonymous.call_args_list,
+            [call(repo + tag, "tested") for tag in (":1-bincfi2-r3", ":1", ":latest")],
+        )
+
+    @patch("lib.publish.existing", return_value="tested")
+    @patch("lib.publish.anonymous", side_effect=["pinned", "wrong"])
+    @patch("lib.verify.exercise")
+    def test_bad_version_digest_stops_before_latest(
+        self, exercise, anonymous, existing
+    ):
+        with self.assertRaisesRegex(ValueError, "alias digest"):
+            promote(
+                "registry/nginx",
+                {"name": "nginx", "application": "1", "bincfi": "2", "image": "tested"},
+                "3",
+            )
+        self.assertEqual(
+            existing.call_args_list,
+            [call("registry/nginx:1-bincfi2-r3"), call("registry/nginx:1")],
+        )
+
+    @patch("lib.publish.run")
+    @patch("lib.publish.anonymous", return_value="pinned")
+    @patch("lib.publish.existing", return_value="other")
+    @patch("lib.publish.inspect")
+    def test_latest_guards(self, inspect, existing, anonymous, run):
+        args = ("registry/nginx:latest", "tested", "pinned", "3")
+        with self.assertRaisesRegex(ValueError, "replace"):
+            set_alias(*args, missing_only=True)
+        for source, number in [(REPO, "4"), (REPO, "3"), ("other", "1")]:
+            inspect.return_value = {
+                "Config": {
+                    "Labels": {
+                        "org.opencontainers.image.source": "https://github.com/"
+                        + source,
+                        "dev.bincfi.build": number,
+                    }
+                }
+            }
+            with self.assertRaisesRegex(ValueError, "backwards"):
+                set_alias(*args)
+        existing.return_value = "tested"
+        set_alias(*args, missing_only=True)
+        anonymous.assert_called_once_with(args[0], "tested")
+        run.assert_not_called()
+
+    @patch("lib.restore_latest.check_sources")
+    @patch("lib.restore_latest.existing", return_value="tested")
+    @patch("lib.restore_latest.inspect")
+    @patch("lib.restore_latest.out")
+    @patch("lib.restore_latest.anonymous", return_value="pinned")
+    @patch("lib.restore_latest.retest")
+    def test_restore_requires_matching_public_release(
+        self, retest, anonymous, out, inspect, existing, sources
+    ):
+        cfg = catalog()
+        item = cfg["images"]["redis"]
+        version = cfg["defaults"]["bincfi_version"]
+        repo = "ghcr.io/bincfi/redis"
+        alias = repo + ":" + item["version"]
+        inspect.return_value = {
+            "Config": {
+                "Labels": {
+                    "org.opencontainers.image.source": "https://github.com/" + REPO,
+                    "org.opencontainers.image.version": item["version"],
+                    "org.opencontainers.image.base.digest": item["digest"],
+                    "org.opencontainers.image.revision": "rev",
+                    "dev.bincfi.build": "3",
+                    "dev.bincfi.version": version,
+                    "dev.bincfi.wheel": cfg["defaults"]["wheel_sha256"],
+                }
+            }
+        }
+        release = {
+            "immutable": alias + "-bincfi" + version + "-r3",
+            "alias": alias,
+            "revision": "rev",
+            "sources": item["sources"],
+            "digest": "pinned",
+            "build": "https://github.com/" + REPO + "/actions/runs/3",
+        }
+        for field in release:
+            out.return_value = json.dumps({**release, field: "wrong"})
+            with self.assertRaises(ValueError):
+                verify_release("redis")
+        retest.assert_not_called()
+        out.return_value = json.dumps(release)
+        self.assertEqual(
+            verify_release("redis"), (repo + ":latest", "tested", "pinned", "3")
+        )
+        retest.assert_called_once_with("redis", "pinned")
 
     def test_reviewed_images(self):
         items = catalog()["images"]

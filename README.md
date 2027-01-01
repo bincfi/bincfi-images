@@ -4,10 +4,26 @@ Build one hardened Linux amd64 image per service, independently of
 [binCFI](https://github.com/bincfi/binCFI) releases and
 [bincfi-eval](https://github.com/bincfi/bincfi-eval). This project consumes
 published PyPI wheels. The pinned NGINX, Redis 7.2, Valkey and Memcached images are
-eligible for reviewed publication.
+available on GHCR.
 Use disposable data for evaluation. Read the [security boundary](SECURITY.md).
 
-## Try a service locally
+## Pull a hardened image
+
+Choose a service. Docker uses `:latest` when you omit the tag.
+
+```sh
+docker pull ghcr.io/bincfi/nginx
+docker pull ghcr.io/bincfi/redis
+docker pull ghcr.io/bincfi/valkey
+docker pull ghcr.io/bincfi/memcached
+```
+
+Each service's `:latest` follows its most recent verified publication and
+can change application versions. For a specific application version, use
+a tag such as `ghcr.io/bincfi/redis:7.2.17`. To pin the exact image, copy
+the digest reference from its [GitHub release](https://github.com/bincfi/bincfi-images/releases).
+
+## Build a service locally
 
 Use a Linux amd64 Docker host with Compose v2, Python 3.11 or newer,
 Git and OpenSSL. Run from a checkout with Docker access. The first build
@@ -74,5 +90,3 @@ The separate [publication procedure](RELEASING.md) requires a reviewed source ar
 See the [NGINX sources](https://github.com/bincfi/bincfi-images/releases/tag/nginx-1.30.9-sources-bincfi0.5.0-r1),
 [Redis sources](https://github.com/bincfi/bincfi-images/releases/tag/redis-7.2.17-sources-bincfi0.5.0-r1) and
 [Valkey and Memcached sources](https://github.com/bincfi/bincfi-images/releases/tag/valkey-9.1.5-memcached-1.6.47-sources-bincfi0.5.0-r1).
-No GHCR pull commands are advertised until a release passes
-anonymous digest verification.
