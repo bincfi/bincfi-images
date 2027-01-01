@@ -11,7 +11,7 @@ def test():
         + b"\x03www\x07example\x04test\0\0\1\0\1"
     )
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as client:
-        client.settimeout(4)
+        client.settimeout(1)
         client.sendto(q, ("127.0.0.1", port))
         packet = client.recv(1024)
     ident, flags, _, answers, _, _ = struct.unpack("!6H", packet[:12])
@@ -24,4 +24,12 @@ def test():
     return True
 
 
-main(test, test)
+def wait():
+    # UDP has no connection handshake. Retry a dropped query during startup.
+    try:
+        return test()
+    except TimeoutError:
+        return False
+
+
+main(test, wait)

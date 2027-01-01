@@ -5,7 +5,7 @@ The Linux amd64 build uses prewarm + deny. It protects `/usr/sbin/named`
 through `/usr/local/bin/bci-entry`. Keep the supplied startup path. Initialization
 scripts and other commands remain outside the protected server.
 
-An authoritative example.test zone answers www.example.test with 192.0.2.10. Tests query the zone with one and two worker threads. Supply your own named.conf and zone data for a real domain. Recursion is off.
+An authoritative example.test zone answers www.example.test with 192.0.2.10. Tests query the zone with one and two worker threads. Supply your own named.conf and zone data for a real domain. Recursion and the remote control channel are off.
 
 Build and compare on a disposable Docker host from the repository root.
 
