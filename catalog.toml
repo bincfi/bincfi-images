@@ -27,8 +27,10 @@ entry = "/usr/local/bin/docker-entrypoint.sh"
 program = "/usr/local/bin/redis-server"
 version = "7.2.17"
 port = 6379
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/redis-7.2.17-sources-bincfi0.5.0-r1"
+source_sha256 = "2655c9ec51ff2df5a0c12c51d588dc3ca3189e821df932d217c912c09925e4ac"
 
 [images.valkey]
 upstream = "valkey/valkey:9.1"

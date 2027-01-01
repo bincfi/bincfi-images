@@ -168,7 +168,7 @@ class Distribution(unittest.TestCase):
         items = catalog()["images"]
         self.assertEqual(
             {k for k, v in items.items() if v["publish"]},
-            {"nginx", "valkey", "memcached"},
+            {"nginx", "valkey", "memcached", "redis"},
         )
         for service in selected("all"):
             item = items[service]
