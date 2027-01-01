@@ -1,0 +1,177 @@
+# SPDX-License-Identifier: BSD-2-Clause
+import json
+import re
+import shutil
+import subprocess
+import tempfile
+import tomllib
+from pathlib import Path
+
+from lib.toolkit import toolkit
+
+
+def run(*args, **kwargs):
+    subprocess.run(args, check=True, **kwargs)
+
+
+def out(*args):
+    return subprocess.check_output(args, text=True).strip()
+
+
+def inspect(ref):
+    return json.loads(out("docker", "image", "inspect", ref))[0]
+
+
+def catalog():
+    data = tomllib.loads(Path("catalog.toml").read_text())
+    defaults = data["defaults"]
+    if (defaults["platform"], defaults["mode"]) != (
+        "linux/amd64",
+        "deny",
+    ) or not re.fullmatch("[a-f0-9]{64}", defaults["wheel_sha256"]):
+        raise ValueError("unsupported platform, policy or wheel digest")
+    for name, item in data["images"].items():
+        if item["status"] not in (
+            "planned",
+            "experimental",
+            "verified",
+            "published",
+            "blocked",
+        ):
+            raise ValueError(name)
+        if item["publish"] and (
+            item["status"] not in ("verified", "published")
+            or not item.get("sources", "").startswith("https://")
+        ):
+            raise ValueError(f"{name} requires verified status and license sources")
+        if item["status"] not in ("planned", "blocked"):
+            if not re.fullmatch(
+                r"sha256:[a-f0-9]{64}", item["digest"]
+            ) or not re.fullmatch("[a-f0-9]{64}", item["entry_sha256"]):
+                raise ValueError(name)
+    return data
+
+
+def selected(target):
+    items = catalog()["images"]
+    available = [
+        k for k, v in items.items() if v["status"] not in ("planned", "blocked")
+    ]
+    if target == "all":
+        return available
+    if target not in available:
+        raise ValueError(f"{target} is not implemented or is blocked")
+    return [target]
+
+
+def build(name, version, override=None):
+    data = catalog()
+    for stale in ("build.json", "report.json"):
+        Path("build", name, stale).unlink(missing_ok=True)
+    cfg = data["images"][name]
+    defaults = data["defaults"]
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        raise ValueError("expected stable binCFI version")
+    repo = cfg["upstream"].split(":")[0]
+    if override:
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", override):
+            raise ValueError("expected tag only")
+        run("docker", "pull", "--platform", "linux/amd64", repo + ":" + override)
+        digest = inspect(repo + ":" + override)["RepoDigests"][0].split("@")[1]
+    else:
+        digest = cfg["digest"]
+    base = repo + "@" + digest
+    if subprocess.run(
+        ["docker", "image", "inspect", base], capture_output=True
+    ).returncode:
+        run("docker", "pull", "--platform", "linux/amd64", base)
+    info = inspect(base)
+    if info["Architecture"] != "amd64" or info["Os"] != "linux":
+        raise ValueError("expected linux/amd64")
+    pin = defaults["wheel_sha256"] if version == defaults["bincfi_version"] else None
+    tool = "bci-toolkit:" + version
+    if (
+        pin
+        and subprocess.run(
+            ["docker", "image", "inspect", tool], capture_output=True
+        ).returncode
+        == 0
+        and inspect(tool)["Config"]["Labels"].get("dev.bincfi.wheel") == pin
+    ):
+        wheel = pin
+    else:
+        tool, wheel = toolkit(version, pin)
+    app = next(
+        x.split("=", 1)[1]
+        for x in info["Config"]["Env"]
+        if x.startswith(name.upper() + "_VERSION=")
+    )
+    if not override and app != cfg["version"]:
+        raise ValueError("application version differs from catalog")
+    # Exercise the actual upstream before freezing the deny-mode store.
+    from lib.verify import exercise
+
+    modules = sorted(
+        {
+            path
+            for sample in exercise(name, base, False, True)
+            for path in sample["modules"]
+            if ".so" in Path(path).name and not Path(path).name.startswith("ld-linux")
+        }
+    )
+    if not modules or any(not re.fullmatch(r"/[a-zA-Z0-9._+/-]+", m) for m in modules):
+        raise ValueError("unexpected upstream library paths")
+    tag = "bci-local/" + name + ":" + version
+    revision = out("git", "rev-parse", "HEAD")
+    with tempfile.TemporaryDirectory() as tmp:
+        for path in [
+            Path("images", name, "Dockerfile"),
+            Path("images", name, "prewarm.txt"),
+            Path("lib/prepare.py"),
+        ]:
+            shutil.copy(path, tmp)
+        with Path(tmp, "prewarm.txt").open("a") as paths:
+            paths.write("\n" + "\n".join(modules) + "\n")
+        run(
+            "docker",
+            "build",
+            "--build-arg",
+            "UPSTREAM=" + base,
+            "--build-arg",
+            "TOOLKIT=" + tool,
+            "--build-arg",
+            "ENTRY_SHA=" + cfg["entry_sha256"],
+            "--label",
+            "org.opencontainers.image.revision=" + revision,
+            "--label",
+            "org.opencontainers.image.source=https://github.com/bincfi/bincfi-images",
+            "--label",
+            "org.opencontainers.image.version=" + app,
+            "--label",
+            "dev.bincfi.version=" + version,
+            "--label",
+            "dev.bincfi.wheel=" + wheel,
+            "--label",
+            "org.opencontainers.image.base.digest=" + digest,
+            "-t",
+            tag,
+            tmp,
+        )
+    directory = Path("build", name)
+    directory.mkdir(exist_ok=True, parents=True)
+    result = inspect(tag)
+    record = {
+        "name": name,
+        "discovered": modules,
+        "upstream": base,
+        "application": app,
+        "bincfi": version,
+        "wheel": wheel,
+        "revision": revision,
+        "tag": tag,
+        "image": result["Id"],
+        "size": result["Size"],
+        "original_size": info["Size"],
+        "override": override,
+    }
+    (directory / "build.json").write_text(json.dumps(record, indent=2))

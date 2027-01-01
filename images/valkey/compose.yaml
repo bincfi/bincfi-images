@@ -1,0 +1,6 @@
+services:
+  valkey:
+    image: ${IMAGE:-valkey/valkey:9.1}
+    volumes: ["data:/data"]
+volumes:
+  data: {}

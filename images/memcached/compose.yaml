@@ -1,0 +1,3 @@
+services:
+  memcached:
+    image: ${IMAGE:-memcached:1.6-trixie}
