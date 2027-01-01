@@ -36,8 +36,10 @@ entry = "/usr/local/bin/docker-entrypoint.sh"
 program = "/usr/local/bin/valkey-server"
 version = "9.1.5"
 port = 6379
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/valkey-9.1.5-memcached-1.6.47-sources-bincfi0.5.0-r1"
+source_sha256 = "4532aebd91f840c37c3596537e84f2e99bad533013c3fffe1c3a46172653a282"
 
 [images.memcached]
 upstream = "memcached:1.6-trixie"
@@ -47,8 +49,10 @@ entry = "/usr/local/bin/docker-entrypoint.sh"
 program = "/usr/local/bin/memcached"
 version = "1.6.47"
 port = 11211
-status = "experimental"
-publish = false
+status = "verified"
+publish = true
+sources = "https://github.com/bincfi/bincfi-images/releases/tag/valkey-9.1.5-memcached-1.6.47-sources-bincfi0.5.0-r1"
+source_sha256 = "6b94e5f23bb471964e40d7a6ec435773b3f2e06717dd848ca6b854e0939d3c17"
 
 [images.haproxy]
 status = "planned"

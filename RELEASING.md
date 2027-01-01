@@ -19,7 +19,7 @@ local verification, install Syft 1.58.0 and run `python3 -m lib.candidate nginx`
 This writes an image archive under the ignored build directory.
 
 For services without distribution approval, the build uploads only reports, SPDX inventories and checksums.
-The pinned NGINX build also uploads the tested archive.
+The pinned NGINX, Valkey and Memcached builds also upload tested archives.
 Override builds and builds with a different wheel cannot be promoted.
 
 ## Enable a service after review
@@ -59,9 +59,15 @@ from release.json in production-like tests. No global latest tag is used.
 
 ## Failure and rollback
 
-A first GHCR push may require the package owner to enable public visibility
-before anonymous verification can pass. Check the package and its access
-settings, then rerun publication with the same candidate. A stopped release
+A first GHCR push can leave a private package. If the versioned tag pushed
+successfully but the anonymous pull returned unauthorized, open the package
+settings for [NGINX](https://github.com/orgs/bincfi/packages/container/nginx/settings),
+[Valkey](https://github.com/orgs/bincfi/packages/container/valkey/settings)
+or [Memcached](https://github.com/orgs/bincfi/packages/container/memcached/settings).
+After checking the intended package and its contents, its owner can use
+**Change visibility → Public**. [GitHub makes this irreversible](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility).
+Rerun the failed publication with the same candidate while main still
+matches. If main has advanced, run a fresh pinned build and use the new ID. A stopped release
 can leave a versioned tag. If a failure happens after alias movement, check
 its digest before retrying. Do not replace an existing versioned tag.
 For immediate rollback, restore the prior digest in the deployment and

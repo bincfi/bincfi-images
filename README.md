@@ -3,7 +3,8 @@
 Build one hardened Linux amd64 image per service, independently of
 [binCFI](https://github.com/bincfi/binCFI) releases and
 [bincfi-eval](https://github.com/bincfi/bincfi-eval). This project consumes
-published PyPI wheels. Only the pinned NGINX image is eligible for reviewed publication.
+published PyPI wheels. The pinned NGINX, Valkey and Memcached images are
+eligible for reviewed publication.
 Use disposable data for evaluation. Read the [security boundary](SECURITY.md).
 
 ## Try a service locally
@@ -47,8 +48,12 @@ Other stable binCFI versions must provide compatible wheel assets.
 | --- | --- | --- | --- |
 | [NGINX](images/nginx/README.md) | 1.30.9 | prewarm + deny | verified |
 | [Redis](images/redis/README.md) | 7.4.12 | prewarm + deny | experimental |
-| [Valkey](images/valkey/README.md) | 9.1.5 | prewarm + deny | experimental |
-| [Memcached](images/memcached/README.md) | 1.6.47 | prewarm + deny | experimental |
+| [Valkey](images/valkey/README.md) | 9.1.5 | prewarm + deny | verified |
+| [Memcached](images/memcached/README.md) | 1.6.47 | prewarm + deny | verified |
+
+Verified means the pinned service passed the documented tests. Public
+availability requires a completed release and anonymous pull. Redis 7.4.12
+remains available for local evaluation with archive uploads disabled.
 
 The remaining 13 catalog entries are planned. HAProxy, Apache, PostgreSQL,
 MySQL, MariaDB, WordPress, Node, BIND 9, Unbound, Squid, ImageMagick, PyApp
@@ -66,5 +71,7 @@ Run workflow**. Select `nginx,redis` or `all`. Each service gets its own
 job, test report and SPDX inventory. Leave the version blank for the reviewed
 PyPI pin. A pull request, push or binCFI release never starts an image build.
 The separate [publication procedure](RELEASING.md) requires a reviewed source archive and environment approval.
-See the [NGINX source release](https://github.com/bincfi/bincfi-images/releases/tag/nginx-1.30.9-sources-bincfi0.5.0-r1). No GHCR pull commands are advertised until a release passes
+See the [NGINX sources](https://github.com/bincfi/bincfi-images/releases/tag/nginx-1.30.9-sources-bincfi0.5.0-r1) and
+[Valkey and Memcached sources](https://github.com/bincfi/bincfi-images/releases/tag/valkey-9.1.5-memcached-1.6.47-sources-bincfi0.5.0-r1).
+No GHCR pull commands are advertised until a release passes
 anonymous digest verification.
