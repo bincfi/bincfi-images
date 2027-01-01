@@ -1,0 +1,66 @@
+# Reviewing and distributing images
+
+## Build without publishing
+
+From main, use **Actions → Build and compare**. For example, with GitHub CLI
+in this checkout run the following.
+
+```sh
+gh workflow run build.yml --ref main -f services=nginx,redis -f bincfi=0.5.0
+gh run list --workflow build.yml
+```
+
+A blank version selects the catalog pin. A tag override is for one service.
+Each selected service runs independently. Review the Actions summary and
+download its evidence artifact within 14 days. Compare the report's upstream
+digest, versions, user IDs, sizes, restarts and workload results. Check the
+SPDX inventory and review runtime modules. To reproduce the inventory after
+local verification, install Syft 1.58.0 and run `python3 -m lib.candidate nginx`.
+This writes an image archive under the ignored build directory.
+
+A normal build uploads only reports, SPDX inventories and checksums.
+Override builds and builds with a different wheel cannot be promoted.
+
+## Enable a service after review
+
+1. Review each upstream version, digest, startup script, service guide and
+   test profile. Update the PyPI wheel digest in the same change if needed.
+   Complete redistribution review for the base, generated binaries, loader
+   and dependencies. Provide notices and corresponding source at a durable
+   HTTPS URL. A software inventory alone does not satisfy this step.
+2. In a reviewed change set the service status to `verified`, set `sources`
+   to that URL and explicitly enable `publish = true`. This authorizes
+   **public distribution of the tested archive through Actions artifacts**
+   for that service on pinned builds. Keep it false until review is complete.
+3. Configure the GitHub environment `ghcr` with required reviewers and allow
+   deployments only from main. Review repository package permissions.
+4. Run a fresh pinned build on main. Keep the successful run ID and check the
+   archive and evidence for that attempt. A failed matrix, expired artifact,
+   missing reviewer rule or later main commit blocks publication.
+
+## Promote one tested image
+
+Select **Actions → Publish reviewed image** on main and enter the service
+and build run ID. Review the environment request against the run and commit.
+The job rechecks the build origin, attempt, checksums, catalog and image
+identity. It loads the saved archive without rebuilding.
+
+The workflow targets `ghcr.io/bincfi/SERVICE:APP-bincfiVERSION-rRUN_ID`.
+It refuses to replace this tag with another image. It pulls the tag and
+digest without credentials and reruns both protected profiles. Only then
+does it move the `APP` alias for that exact application version. It verifies
+the alias digest and creates a GitHub release named `SERVICE-rRUN_ID`
+with release.json, evidence, checksums and the inventory. Use the digest
+from release.json in production-like tests. No global latest tag is used.
+
+## Failure and rollback
+
+A first GHCR push may require the package owner to enable public visibility
+before anonymous verification can pass. Check the package and its access
+settings, then rerun publication with the same candidate. A stopped release
+can leave a versioned tag. If a failure happens after alias movement, check
+its digest before retrying. Do not replace an existing versioned tag.
+For immediate rollback, restore the prior digest in the deployment and
+check data compatibility before restarting. For a corrected release use a
+fresh reviewed build. Mark an unsuitable catalog entry blocked and disable
+publication. No scheduled rebuilds or upstream repository changes are required.
