@@ -1,5 +1,10 @@
 # wordpress 7.2 with binCFI 0.5.0
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+Product names are trademarks of their respective owners and only identify
+the original software.
+
 This is a modified Linux amd64 distribution by the binCFI project.
 Base image wordpress:php8.4-apache at `sha256:0e2cddfaa14243973d6954a01d82f73e6c493cb350b4458a1a9230694118b311`.
 We adapted /usr/local/bin/apache2-foreground to launch /usr/sbin/apache2 under

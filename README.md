@@ -6,6 +6,10 @@ Build one hardened Linux amd64 image per service, independently of
 published PyPI wheels. The catalog covers 17 applications.
 Use disposable data for evaluation. Read the [security boundary](SECURITY.md).
 
+These are unofficial modified builds by the binCFI project. They are not
+affiliated with, endorsed or supported by the upstream projects. Report
+problems with these images here, not upstream. See [trademarks](NOTICE.md#trademarks).
+
 ## Pull a hardened image
 
 All 17 images are public on GHCR for Linux amd64. Each uses binCFI 0.5.0 with

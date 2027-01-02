@@ -12,7 +12,14 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from lib.build import catalog, inspect, out, run
-from lib.candidate import check_sources, eligible, selection, sha
+from lib.candidate import (
+    check_image_identity,
+    check_sources,
+    eligible,
+    selection,
+    sha,
+)
+from lib.identity import DISCLAIMER
 
 REPO = "bincfi/bincfi-images"
 
@@ -94,6 +101,7 @@ def load(folder, record):
         "unexpected image",
     )
     check_labels(info["Config"]["Labels"], record)
+    check_image_identity(record)
 
 
 def check_labels(labels, record):
@@ -314,7 +322,7 @@ def main():
         "--title",
         release["immutable"],
         "--notes",
-        f"Pull `{release['digest']}`\n\n[Notices and source]({release['sources']}) · [Compatibility]({release['compatibility']})",
+        f"Pull `{release['digest']}`\n\n{DISCLAIMER}\n\n[Notices and source]({release['sources']}) · [Compatibility]({release['compatibility']})",
         str(metadata),
         str(folder / "report.json"),
         str(folder / "image.spdx.json"),

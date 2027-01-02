@@ -1,5 +1,12 @@
 # Redis 7.2.17 with binCFI 0.5.0
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+Product names are trademarks of their respective owners and only identify
+the original software.
+Redis is a registered trademark of Redis Ltd. Any rights therein are
+reserved to Redis Ltd.
+
 This is a modified Linux amd64 distribution by the binCFI project.
 The upstream image is redis:7.2-bookworm at `sha256:6a8e28edea75d4d5e9c98447447cc6c69f5ddb451f79177b10d76e877a6bdee5`.
 We adapted the final server launch in /usr/local/bin/docker-entrypoint.sh

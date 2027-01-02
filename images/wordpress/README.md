@@ -1,5 +1,8 @@
 # WordPress 7.2
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+
 ```sh
 docker pull ghcr.io/bincfi/wordpress
 ```

@@ -1,5 +1,10 @@
 # imagemagick 7.1.1.43 with binCFI 0.5.0
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+Product names are trademarks of their respective owners and only identify
+the original software.
+
 This is a modified Linux amd64 distribution by the binCFI project.
 Base image debian:trixie-slim at `sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979`.
 We adapted /usr/local/bin/bci-entry to launch /usr/bin/magick under

@@ -8,6 +8,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
+from lib.identity import identity
 from lib.toolkit import toolkit, toolkit_tag
 
 
@@ -168,6 +169,9 @@ def build(name, version, override=None):
     if name == "redis":
         tag = f"bci-local/redis:{app}-bincfi{version}"
     revision = out("git", "rev-parse", "HEAD")
+    labels = identity(
+        name, app, repo + ":" + override if override else cfg["upstream"], revision
+    )
     with tempfile.TemporaryDirectory() as tmp:
         for path in [
             Path("images", name, "Dockerfile"),
@@ -211,6 +215,7 @@ def build(name, version, override=None):
             "dev.bincfi.build=" + os.environ.get("GITHUB_RUN_ID", "0"),
             "--label",
             "org.opencontainers.image.base.digest=" + digest,
+            *(x for k, v in labels.items() for x in ("--label", f"{k}={v}")),
             "-t",
             tag,
             tmp,

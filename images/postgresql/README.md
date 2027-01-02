@@ -1,5 +1,10 @@
 # PostgreSQL 17.12
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+Postgres, PostgreSQL and the Slonik Logo are trademarks or registered
+trademarks of the PostgreSQL Community Association of Canada.
+
 ```sh
 docker pull ghcr.io/bincfi/postgresql
 ```

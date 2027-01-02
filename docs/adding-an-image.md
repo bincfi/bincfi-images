@@ -7,6 +7,9 @@
 3. Add an images/SERVICE directory following the closest service. Review
    the launch logic and version extraction. Extend lib/prepare.py and
    lib/build.py for any differences. Keep the final stage based on upstream.
+   Add the product name to lib/identity.py and the unofficial build statement
+   to the service guide and notices. Publication stops on upstream labels
+   that lib/identity.py does not replace or allow.
 4. Add a Compose example, explicit prewarm paths, compatibility notes and
    a protocol test. Extend fixture setup and the observer's measurement
    request. Exercise default and custom configurations, user changes,

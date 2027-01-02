@@ -1,5 +1,10 @@
 # NGINX 1.30.9 with binCFI 0.5.0
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+Product names are trademarks of their respective owners and only identify
+the original software.
+
 This is a modified distribution by the binCFI project for Linux amd64.
 For the modification date see the adjacent MODIFIED file. The base is
 nginx:1.30-trixie at the digest in the image's org.opencontainers.image.base.digest

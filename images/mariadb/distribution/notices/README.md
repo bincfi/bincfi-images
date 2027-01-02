@@ -1,5 +1,10 @@
 # mariadb 11.4.14 with binCFI 0.5.0
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+Product names are trademarks of their respective owners and only identify
+the original software.
+
 This is a modified Linux amd64 distribution by the binCFI project.
 Base image mariadb:11.4 at `sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0`.
 We adapted /usr/local/bin/docker-entrypoint.sh to launch /usr/sbin/mariadbd under

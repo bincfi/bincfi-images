@@ -1,5 +1,10 @@
 # node 22.24.0 with binCFI 0.5.0
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+Product names are trademarks of their respective owners and only identify
+the original software.
+
 This is a modified Linux amd64 distribution by the binCFI project.
 Base image node:22-bookworm-slim at `sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e`.
 We adapted /usr/local/bin/docker-entrypoint.sh to launch /usr/local/bin/node under
