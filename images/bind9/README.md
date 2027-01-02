@@ -1,5 +1,8 @@
 # BIND 9 9.20.30
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+
 ```sh
 docker pull ghcr.io/bincfi/bind9
 ```

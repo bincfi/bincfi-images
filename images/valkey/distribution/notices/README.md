@@ -1,5 +1,10 @@
 # Valkey 9.1.5 with binCFI 0.5.0
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+Product names are trademarks of their respective owners and only identify
+the original software.
+
 This is a modified Linux amd64 distribution by the binCFI project.
 The upstream image is valkey/valkey:9.1 at `sha256:9ab374a75bc29ec827307db7fb922365ce1e0af211366a886cbf4cc1aa74d93b`.
 We adapted the final server launch in /usr/local/bin/docker-entrypoint.sh

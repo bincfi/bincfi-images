@@ -37,3 +37,16 @@ The cloud recipes include the following modification and license notices.
 - [ImageMagick](images/imagemagick/distribution/notices/README.md)
 - [FastAPI example](images/pyapp/distribution/notices/README.md)
 - [OpenSSH](images/ssh/distribution/notices/README.md)
+
+## Trademarks
+
+The images are unofficial modified builds by the binCFI project. They are not
+affiliated with, endorsed or supported by the upstream projects.
+Product names are trademarks of their respective owners and only identify
+the original software.
+
+Redis is a registered trademark of Redis Ltd. Any rights therein are
+reserved to Redis Ltd.
+
+Postgres, PostgreSQL and the Slonik Logo are trademarks or registered
+trademarks of the PostgreSQL Community Association of Canada.

@@ -10,6 +10,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 from lib.build import catalog, inspect, run, selected
+from lib.identity import check_identity, identity
 
 
 def selection(value, tag):
@@ -45,6 +46,15 @@ def eligible(record):
         and record["application"] == item["version"]
         and record["wheel"] == defaults["wheel_sha256"]
         and record["bincfi"] == defaults["bincfi_version"]
+    )
+
+
+def check_image_identity(record):
+    """Refuse an image that still names the upstream project as its source."""
+    upstream = catalog()["images"][record["name"]]["upstream"]
+    check_identity(
+        inspect(record["image"])["Config"]["Labels"],
+        identity(record["name"], record["application"], upstream, record["revision"]),
     )
 
 
@@ -133,6 +143,7 @@ def collect(name):
         raise ValueError("empty inventory")
     files = [report, sbom]
     if eligible(record):
+        check_image_identity(record)
         check_sources(name)
         check_notice_files(record)
         files.append(archive)

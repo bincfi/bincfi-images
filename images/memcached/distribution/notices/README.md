@@ -1,5 +1,10 @@
 # Memcached 1.6.47 with binCFI 0.5.0
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+Product names are trademarks of their respective owners and only identify
+the original software.
+
 This is a modified Linux amd64 distribution by the binCFI project.
 The upstream image is memcached:1.6-trixie at `sha256:7556bda7586467eb8af585e31bb15d105885ca3aab93e4f60c05178e3ca733ea`.
 We adapted the final server launch in /usr/local/bin/docker-entrypoint.sh

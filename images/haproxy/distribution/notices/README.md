@@ -1,5 +1,10 @@
 # haproxy 3.2.31 with binCFI 0.5.0
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+Product names are trademarks of their respective owners and only identify
+the original software.
+
 This is a modified Linux amd64 distribution by the binCFI project.
 Base image haproxy:3.2-trixie at `sha256:8c2b495613c8d6181021046ed1d4601f1b0639706d83fbe3d90d77cac09ddd6a`.
 We adapted /usr/local/bin/docker-entrypoint.sh to launch /usr/local/sbin/haproxy under

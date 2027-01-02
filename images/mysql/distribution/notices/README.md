@@ -1,5 +1,10 @@
 # mysql 8.4.13.1 with binCFI 0.5.0
 
+Unofficial modified build by the binCFI project. Not affiliated with,
+endorsed or supported by the upstream project.
+Product names are trademarks of their respective owners and only identify
+the original software.
+
 This is a modified Linux amd64 distribution by the binCFI project.
 Base image mysql:8.4 at `sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea`.
 We adapted /usr/local/bin/docker-entrypoint.sh to launch /usr/sbin/mysqld under
